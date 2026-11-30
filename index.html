@@ -367,4 +367,125 @@
       <input id="searchInput" class="search-box" type="search" placeholder="T&#236;m t&#234;n c&#7847;n, m&#225;y c&#226;u, h&#227;ng, m&#227; SP..." autocomplete="off" />
       <select id="categorySelect" class="select-box">
         <option value="__ALL__">T&#7845;t c&#7843; danh m&#7909;c</option>
-      </
+      </select>
+    </div>
+
+    <div id="catalogContainer">
+      <div class="state-box">&#272;ang t&#7843;i danh s&#225;ch s&#7843;n ph&#7849;m...</div>
+    </div>
+  </main>
+
+  <script>
+    var SHEET_ID = "1PozRsAAA4MxydtyP8w0j_LNaCSHKoVwvTrgO2wxl6kE";
+    var SHEET_NAME = "khohang";
+    var ZALO_PHONE = "0911610001";
+
+    var allProducts = [];
+    var collapsed = {};
+    var loadTimer = null;
+    var loadedDone = false;
+
+    window.onerror = function (msg) {
+      var box = document.getElementById("catalogContainer");
+      if (box) {
+        box.innerHTML = '<div class="state-box">L&#7895;i: ' + esc(msg || "Kh&#244;ng r&#245;") + '<br><button class="retry-btn" onclick="startLoad()">T&#7843;i l&#7841;i</button></div>';
+      }
+    };
+
+    var zaloEl = document.getElementById("zaloLink");
+    if (zaloEl) {
+      zaloEl.href = "https://zalo.me/" + ZALO_PHONE.replace(/\D/g, "");
+    }
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtPrice(val) {
+      var n = Number(String(val || 0).replace(/[^\d.-]/g, ""));
+      return n ? n.toLocaleString("vi-VN") + " \u0111" : "Li\u00ean h\u1ec7";
+    }
+
+    function cleanUrl(u) {
+      var s = String(u || "").trim();
+      return /^https?:\/\//i.test(s) ? s : "";
+    }
+
+    function makeItem(obj) {
+      var tensp = String(obj.tensp || "").trim();
+      if (!tensp) return null;
+      var st = String(obj.tinhtrang || "").trim().toLowerCase();
+      if (st === "\u0111\u00e3 b\u00e1n" || st === "da ban") return null;
+
+      return {
+        phanloai: String(obj.phanloai || "").trim() || "Kh\u00e1c",
+        nhanhieu: String(obj.nhanhieu || "").trim(),
+        masp: String(obj.masp || "").trim(),
+        tensp: tensp,
+        tinhtrang: String(obj.tinhtrang || "").trim(),
+        chatluong: String(obj.chatluong || "").trim(),
+        baohanh: String(obj.baohanh || "").trim(),
+        giaban: String(obj.giaban || "").trim(),
+        anhsp: String(obj.anhsp || "").trim()
+      };
+    }
+
+    function __onSheetLoaded(data) {
+      if (loadedDone) return;
+      loadedDone = true;
+      if (loadTimer) clearTimeout(loadTimer);
+
+      var box = document.getElementById("catalogContainer");
+      try {
+        if (!data || data.status === "error") {
+          var errMsg = (data && data.errors && data.errors[0] && (data.errors[0].detailed_message || data.errors[0].message)) || "Kh\u00f4ng \u0111\u1ecdc \u0111\u01b0\u1ee3c d\u1eef li\u1ec7u Sheet (ki\u1ec3m tra quy\u1ec1n chia s\u1ebb c\u00f4ng khai ho\u1eb7c t\u00ean tab 'khohang').";
+          box.innerHTML = '<div class="state-box">' + esc(errMsg) + '<br><button class="retry-btn" onclick="startLoad()">T\u1ea3i l\u1ea1i</button></div>';
+          return;
+        }
+
+        var table = data.table || {};
+        var rawCols = table.cols || [];
+        var rows = table.rows || [];
+        var cols = [];
+        var i;
+
+        for (i = 0; i < rawCols.length; i++) {
+          var lbl = String((rawCols[i] && rawCols[i].label) || "").trim().toLowerCase();
+          if (lbl) {
+            cols.push(lbl);
+          } else {
+            var v0 = rows[0] && rows[0].c && rows[0].c[i] ? rows[0].c[i].v : "";
+            cols.push(v0 ? String(v0).trim().toLowerCase() : "col_" + i);
+          }
+        }
+
+        var hasHeaderLabels = false;
+        for (i = 0; i < rawCols.length; i++) {
+          if (String((rawCols[i] && rawCols[i].label) || "").trim() !== "") {
+            hasHeaderLabels = true;
+            break;
+          }
+        }
+
+        var startRow = hasHeaderLabels ? 0 : 1;
+        var parsed = [];
+        var rIdx;
+        for (rIdx = startRow; rIdx < rows.length; rIdx++) {
+          var rCells = (rows[rIdx] && rows[rIdx].c) || [];
+          var o = {};
+          var cIdx;
+          for (cIdx = 0; cIdx < rCells.length; cIdx++) {
+            var cell = rCells[cIdx];
+            var key = cols[cIdx] || ("col_" + cIdx);
+            o[key] = cell && cell.v !== null && cell.v !== undefined ? String(cell.v).trim() : "";
+          }
+          var item = makeItem(o);
+          if (item) parsed.push(item);
+        }
+
+        allProducts = parsed;
+        fillCategories(allProducts);
