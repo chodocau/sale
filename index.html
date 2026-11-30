@@ -6,80 +6,155 @@
   <title>chodocau</title>
   <style>
     :root {
-      --primary: #147a63;
-      --primary-dark: #0e5a49;
-      --bg: #f4f6f8;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --price: #dc2626;
-      --zalo: #0068ff;
+      --royal-deep: #071926;
+      --royal-mid: #0c2d48;
+      --royal-emerald: #0b3b3c;
+      --royal-accent: #4fd1c5;
+      --royal-gold: #e6c875;
+
+      --glass-bg: rgba(255, 255, 255, 0.09);
+      --glass-bg-strong: rgba(255, 255, 255, 0.14);
+      --glass-card: rgba(14, 34, 52, 0.56);
+      --glass-card-hover: rgba(20, 48, 72, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.36);
+
+      --text-main: #f4f8fb;
+      --text-soft: rgba(244, 248, 251, 0.74);
+      --price-color: #ff9e80;
+      --zalo-blue: #2980ff;
     }
 
     * {
       box-sizing: border-box;
     }
 
-    body {
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      background-color: var(--royal-deep);
       line-height: 1.45;
+      overflow-x: hidden;
     }
 
+    /* Nền xanh quý tộc hoàng gia có ánh sáng khúc xạ kiểu Liquid Glass */
+    .royal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(16, 86, 112, 0.78) 0%, transparent 48%),
+        radial-gradient(circle at 86% 16%, rgba(12, 68, 76, 0.72) 0%, transparent 46%),
+        radial-gradient(circle at 50% 85%, rgba(18, 46, 86, 0.75) 0%, transparent 55%),
+        linear-gradient(155deg, #061320 0%, #0a2338 48%, #071926 100%);
+    }
+
+    .glass-orb {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(55px);
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.45;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      top: -80px;
+      left: -60px;
+      background: radial-gradient(circle, #1d7874, transparent 70%);
+    }
+
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      top: 22%;
+      right: -110px;
+      background: radial-gradient(circle, #1e56a0, transparent 70%);
+    }
+
+    .orb-3 {
+      width: 300px;
+      height: 300px;
+      bottom: -70px;
+      left: 22%;
+      background: radial-gradient(circle, rgba(230, 200, 117, 0.35), transparent 72%);
+    }
+
+    /* Header Liquid Glass */
     .topbar {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff;
-      padding: 16px 20px;
       position: sticky;
       top: 0;
-      z-index: 20;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      z-index: 30;
+      padding: 14px 20px;
+      background: rgba(9, 26, 42, 0.62);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border-bottom: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+        0 10px 30px rgba(0, 0, 0, 0.28);
     }
 
     .topbar-inner {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.2rem;
+      font-size: 1.24rem;
       font-weight: 700;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      text-shadow: 0 1px 10px rgba(79, 209, 197, 0.22);
     }
 
     .brand p {
       margin: 3px 0 0;
       font-size: 0.85rem;
-      opacity: 0.92;
+      color: var(--royal-gold);
+      font-weight: 500;
+      letter-spacing: 0.2px;
     }
 
     .zalo-top-btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      background: #fff;
-      color: var(--zalo);
+      gap: 8px;
       text-decoration: none;
+      color: #ffffff;
       font-weight: 700;
-      font-size: 0.85rem;
-      padding: 8px 12px;
+      font-size: 0.86rem;
+      padding: 8px 14px;
       border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+      border: 1px solid var(--glass-highlight);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.45),
+        0 6px 18px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
       white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-      transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
     .zalo-top-btn:hover {
       transform: translateY(-1px);
-      opacity: 0.96;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.14));
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.6),
+        0 8px 22px rgba(0, 104, 255, 0.28);
     }
 
     .zalo-badge {
@@ -88,90 +163,124 @@
       justify-content: center;
       width: 22px;
       height: 22px;
-      border-radius: 6px;
-      background: var(--zalo);
+      border-radius: 7px;
+      background: linear-gradient(145deg, #3b8bff, #0055e5);
       color: #fff;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 800;
-      line-height: 1;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5);
     }
 
+    /* Container & Toolbar */
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 18px 16px 40px;
+      padding: 20px 16px 48px;
     }
 
     .toolbar {
       display: grid;
-      grid-template-columns: 1fr 220px;
-      gap: 10px;
-      margin-bottom: 20px;
+      grid-template-columns: 1fr 235px;
+      gap: 12px;
+      margin-bottom: 24px;
     }
 
     .search-input,
     .category-select {
       width: 100%;
-      padding: 10px 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      background: #fff;
-      font-size: 0.95rem;
-      color: var(--text);
+      padding: 11px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      color: var(--text-main);
+      font-size: 0.94rem;
       outline: none;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 6px 20px rgba(0, 0, 0, 0.18);
+      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-soft);
     }
 
     .search-input:focus,
     .category-select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(20, 122, 99, 0.14);
+      border-color: var(--royal-accent);
+      background: var(--glass-bg-strong);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 0 0 3px rgba(79, 209, 197, 0.2),
+        0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
+    .category-select option {
+      background: #0b2236;
+      color: #f4f8fb;
+    }
+
+    /* Nhóm danh mục phanloai */
     .category-section {
-      margin-bottom: 24px;
+      margin-bottom: 26px;
     }
 
     .category-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      border-radius: 16px;
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-left: 4px solid var(--royal-gold);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 8px 24px rgba(0, 0, 0, 0.22);
       cursor: pointer;
       user-select: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .category-header:hover {
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.19), rgba(255, 255, 255, 0.08));
     }
 
     .category-title {
       margin: 0;
-      font-size: 1rem;
+      font-size: 1.02rem;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      color: #ffffff;
     }
 
     .category-count {
-      background: #e6f4f0;
-      color: var(--primary-dark);
+      background: rgba(79, 209, 197, 0.18);
+      border: 1px solid rgba(79, 209, 197, 0.42);
+      color: var(--royal-accent);
       font-size: 0.78rem;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
     }
 
     .toggle-hint {
       font-size: 0.8rem;
-      color: var(--muted);
+      color: var(--text-soft);
     }
 
+    /* Lưới thẻ sản phẩm Liquid Glass */
     .product-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+      gap: 14px;
     }
 
     .product-grid.collapsed {
@@ -179,15 +288,29 @@
     }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
+      position: relative;
+      border-radius: 18px;
+      padding: 15px 16px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.3),
+        0 10px 26px rgba(0, 0, 0, 0.25);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      gap: 12px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--glass-highlight);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.45),
+        0 14px 32px rgba(0, 0, 0, 0.34);
     }
 
     .card-top {
@@ -198,7 +321,8 @@
       font-size: 0.75rem;
       font-weight: 700;
       text-transform: uppercase;
-      color: var(--primary);
+      letter-spacing: 0.5px;
+      color: var(--royal-accent);
     }
 
     .card-top-right {
@@ -208,10 +332,11 @@
     }
 
     .masp-tag {
-      background: #f3f4f6;
-      color: #4b5563;
-      padding: 2px 6px;
-      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-main);
+      padding: 2px 7px;
+      border-radius: 7px;
       font-size: 0.72rem;
       font-weight: 600;
       text-transform: none;
@@ -221,69 +346,76 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      background: #eff6ff;
-      color: #1d4ed8;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(79, 209, 197, 0.18);
+      border: 1px solid rgba(79, 209, 197, 0.45);
+      color: #ffffff;
       text-decoration: none;
       font-size: 0.85rem;
-      border: 1px solid #bfdbfe;
-      transition: background 0.15s ease;
+      transition: transform 0.15s ease, background 0.15s ease;
     }
 
     .img-link-btn:hover {
-      background: #dbeafe;
+      transform: scale(1.06);
+      background: rgba(79, 209, 197, 0.32);
     }
 
     .product-name {
-      margin: 4px 0 0;
-      font-size: 1rem;
+      margin: 6px 0 0;
+      font-size: 1.02rem;
       font-weight: 700;
-      color: var(--text);
+      color: #ffffff;
     }
 
     .tags {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .tag {
-      font-size: 0.76rem;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: #fef3c7;
-      color: #92400e;
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(230, 200, 117, 0.16);
+      border: 1px solid rgba(230, 200, 117, 0.34);
+      color: var(--royal-gold);
       font-weight: 500;
     }
 
     .tag.warranty {
-      background: #e0f2fe;
-      color: #075985;
+      background: rgba(79, 209, 197, 0.14);
+      border: 1px solid rgba(79, 209, 197, 0.32);
+      color: #9ef0e8;
     }
 
     .tag.status {
-      background: #dcfce7;
-      color: #166534;
+      background: rgba(129, 199, 132, 0.16);
+      border: 1px solid rgba(129, 199, 132, 0.35);
+      color: #c8e6c9;
     }
 
     .price {
-      font-size: 1.08rem;
+      font-size: 1.1rem;
       font-weight: 800;
-      color: var(--price);
-      padding-top: 8px;
-      border-top: 1px dashed #e5e7eb;
+      color: var(--price-color);
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      text-shadow: 0 1px 10px rgba(255, 158, 128, 0.22);
     }
 
     .empty-state {
       text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-      background: #fff;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      padding: 38px 18px;
+      color: var(--text-soft);
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
       word-break: break-word;
     }
 
@@ -293,7 +425,7 @@
       }
 
       .brand h1 {
-        font-size: 1.02rem;
+        font-size: 1.06rem;
       }
 
       .brand p {
@@ -301,333 +433,4 @@
       }
 
       .zalo-text {
-        display: none;
-      }
-
-      .zalo-top-btn {
-        padding: 8px;
-        border-radius: 10px;
-      }
-    }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <h1>🎣 chodocau</h1>
-        <p>đồ cũ, chất lượng mới</p>
-      </div>
-      <a id="zaloLink" class="zalo-top-btn" href="https://zalo.me/0911610001" target="_blank" rel="noopener" title="Liên hệ Zalo 0911610001">
-        <span class="zalo-badge">Z</span>
-        <span class="zalo-text">Zalo</span>
-      </a>
-    </div>
-  </header>
-
-  <main class="container">
-    <div class="toolbar">
-      <input
-        id="searchInput"
-        class="search-input"
-        type="search"
-        placeholder="Tìm tên cần, máy câu, hãng, mã SP..."
-        autocomplete="off"
-      />
-      <select id="categorySelect" class="category-select">
-        <option value="__ALL__">Tất cả danh mục</option>
-      </select>
-    </div>
-
-    <div id="catalogContainer">
-      <div class="empty-state">Đang tải danh sách sản phẩm...</div>
-    </div>
-  </main>
-
-  <script>
-    // ====== CẤU HÌNH CỬA HÀNG ======
-    const SHEET_ID = "1PozRsAAA4MxydtyP8w0j_LNaCSHKoVwvTrgO2wxl6kE";
-    const SHEET_NAME = "khohang";
-    const ZALO_PHONE = "0911610001";
-    // ==============================
-
-    document.getElementById("zaloLink").href = `https://zalo.me/${ZALO_PHONE.replace(/\D/g, "")}`;
-
-    let allProducts = [];
-    const collapsedCategories = new Set();
-
-    function formatVnd(amount) {
-      const num = Number(String(amount || 0).replace(/[^\d.-]/g, ""));
-      if (!num) return "Liên hệ";
-      return num.toLocaleString("vi-VN") + " đ";
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function sanitizeUrl(url) {
-      const trimmed = String(url || "").trim();
-      if (!trimmed) return "";
-      if (/^https?:\/\//i.test(trimmed)) return trimmed;
-      return "";
-    }
-
-    function normalizeRowObject(rawObj) {
-      const status = String(rawObj.tinhtrang || "").trim().toLowerCase();
-      const tensp = String(rawObj.tensp || "").trim();
-      if (!tensp) return null;
-      if (status === "đã bán" || status === "da ban") return null;
-
-      return {
-        phanloai: String(rawObj.phanloai || "").trim() || "Khác",
-        nhanhieu: String(rawObj.nhanhieu || "").trim(),
-        masp: String(rawObj.masp || "").trim(),
-        tensp,
-        tinhtrang: String(rawObj.tinhtrang || "").trim(),
-        chatluong: String(rawObj.chatluong || "").trim(),
-        baohanh: String(rawObj.baohanh || "").trim(),
-        giaban: String(rawObj.giaban || "").trim(),
-        anhsp: String(rawObj.anhsp || "").trim()
-      };
-    }
-
-    function parseGvizRows(gvizText) {
-      const match = gvizText.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?\s*$/);
-      if (!match) throw new Error("Phản hồi GViz không hợp lệ (có thể Sheet chưa bật chia sẻ công khai hoặc sai tên tab).");
-
-      const json = JSON.parse(match[1]);
-      if (json.status === "error") {
-        const reason = json.errors?.[0]?.detailed_message || json.errors?.[0]?.message || "Lỗi truy vấn Sheet";
-        throw new Error(reason);
-      }
-
-      const rawCols = json.table?.cols || [];
-      const rows = json.table?.rows || [];
-
-      const cols = rawCols.map((c, idx) => {
-        const lbl = String(c.label || "").trim().toLowerCase();
-        if (lbl) return lbl;
-        const firstVal = rows[0]?.c?.[idx]?.v;
-        return firstVal ? String(firstVal).trim().toLowerCase() : `col_${idx}`;
-      });
-
-      const startIdx = rawCols.some(c => String(c.label || "").trim() !== "") ? 0 : 1;
-
-      return rows
-        .slice(startIdx)
-        .map(r => {
-          const obj = {};
-          (r.c || []).forEach((cell, idx) => {
-            const key = cols[idx] || `col_${idx}`;
-            obj[key] = cell && cell.v !== null && cell.v !== undefined ? String(cell.v).trim() : "";
-          });
-          return normalizeRowObject(obj);
-        })
-        .filter(Boolean);
-    }
-
-    function parseCsvLine(line) {
-      const result = [];
-      let cur = "";
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            cur += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (ch === "," && !inQuotes) {
-          result.push(cur.trim());
-          cur = "";
-        } else {
-          cur += ch;
-        }
-      }
-      result.push(cur.trim());
-      return result;
-    }
-
-    function parseCsvText(csvText) {
-      const lines = csvText.split(/\r?\n/).filter(l => l.trim() !== "");
-      if (lines.length < 2) return [];
-      const headers = parseCsvLine(lines[0]).map(h => h.replace(/^\uFEFF/, "").toLowerCase());
-      return lines
-        .slice(1)
-        .map(line => {
-          const cells = parseCsvLine(line);
-          const obj = {};
-          headers.forEach((h, i) => {
-            obj[h] = cells[i] || "";
-          });
-          return normalizeRowObject(obj);
-        })
-        .filter(Boolean);
-    }
-
-    function populateCategoryFilter(products) {
-      const select = document.getElementById("categorySelect");
-      const currentVal = select.value;
-      const categories = [...new Set(products.map(p => p.phanloai || "Khác"))];
-
-      select.innerHTML = `<option value="__ALL__">Tất cả danh mục</option>`;
-      categories.forEach(cat => {
-        const opt = document.createElement("option");
-        opt.value = cat;
-        opt.textContent = cat;
-        select.appendChild(opt);
-      });
-
-      if ([...select.options].some(o => o.value === currentVal)) {
-        select.value = currentVal;
-      }
-    }
-
-    function renderCatalog() {
-      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
-      const selectedCategory = document.getElementById("categorySelect").value;
-      const container = document.getElementById("catalogContainer");
-
-      const filtered = allProducts.filter(item => {
-        const matchCat = selectedCategory === "__ALL__" || item.phanloai === selectedCategory;
-        const hay = `${item.phanloai} ${item.nhanhieu} ${item.masp} ${item.tensp} ${item.chatluong} ${item.baohanh}`.toLowerCase();
-        const matchText = !keyword || hay.includes(keyword);
-        return matchCat && matchText;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="empty-state">Chưa có sản phẩm nào đang bán (hoặc không khớp từ khóa lọc).</div>`;
-        return;
-      }
-
-      const grouped = new Map();
-      filtered.forEach(item => {
-        const cat = item.phanloai || "Khác";
-        if (!grouped.has(cat)) grouped.set(cat, []);
-        grouped.get(cat).push(item);
-      });
-
-      container.innerHTML = "";
-
-      grouped.forEach((items, categoryName) => {
-        const section = document.createElement("section");
-        section.className = "category-section";
-
-        const isCollapsed = collapsedCategories.has(categoryName);
-
-        const header = document.createElement("div");
-        header.className = "category-header";
-        header.innerHTML = `
-          <h2 class="category-title">
-            <span>${escapeHtml(categoryName)}</span>
-            <span class="category-count">${items.length}</span>
-          </h2>
-          <span class="toggle-hint">${isCollapsed ? "Mở ▼" : "Thu gọn ▲"}</span>
-        `;
-
-        const grid = document.createElement("div");
-        grid.className = "product-grid" + (isCollapsed ? " collapsed" : "");
-
-        header.addEventListener("click", () => {
-          if (collapsedCategories.has(categoryName)) {
-            collapsedCategories.delete(categoryName);
-          } else {
-            collapsedCategories.add(categoryName);
-          }
-          renderCatalog();
-        });
-
-        items.forEach(item => {
-          const card = document.createElement("article");
-          card.className = "card";
-
-          const safeImgUrl = sanitizeUrl(item.anhsp);
-          const imgIconHtml = safeImgUrl
-            ? `<a class="img-link-btn" href="${escapeHtml(safeImgUrl)}" target="_blank" rel="noopener noreferrer" title="Xem link ảnh sản phẩm">🔗</a>`
-            : "";
-
-          const tagsHtml = [];
-          if (item.chatluong) {
-            tagsHtml.push(`<span class="tag">${escapeHtml(item.chatluong)}</span>`);
-          }
-          if (item.baohanh) {
-            tagsHtml.push(`<span class="tag warranty">BH: ${escapeHtml(item.baohanh)}</span>`);
-          }
-          if (item.tinhtrang && item.tinhtrang.toLowerCase() !== "sẵn sàng bán") {
-            tagsHtml.push(`<span class="tag status">${escapeHtml(item.tinhtrang)}</span>`);
-          }
-
-          card.innerHTML = `
-            <div>
-              <div class="card-top">
-                <span>${escapeHtml(item.nhanhieu || categoryName)}</span>
-                <div class="card-top-right">
-                  ${imgIconHtml}
-                  ${item.masp ? `<span class="masp-tag">${escapeHtml(item.masp)}</span>` : ""}
-                </div>
-              </div>
-              <h3 class="product-name">${escapeHtml(item.tensp)}</h3>
-              ${tagsHtml.length ? `<div class="tags">${tagsHtml.join("")}</div>` : ""}
-            </div>
-            <div class="price">${formatVnd(item.giaban)}</div>
-          `;
-
-          grid.appendChild(card);
-        });
-
-        section.appendChild(header);
-        section.appendChild(grid);
-        container.appendChild(section);
-      });
-    }
-
-    async function loadProducts() {
-      const container = document.getElementById("catalogContainer");
-      const gvizUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
-      const csvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
-
-      try {
-        const res = await fetch(gvizUrl, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const text = await res.text();
-        allProducts = parseGvizRows(text);
-        populateCategoryFilter(allProducts);
-        renderCatalog();
-        return;
-      } catch (gvizErr) {
-        try {
-          const csvRes = await fetch(csvUrl, { cache: "no-store" });
-          if (!csvRes.ok) throw new Error("CSV HTTP " + csvRes.status);
-          const csvText = await csvRes.text();
-          if (/<!doctype html>|<html/i.test(csvText)) {
-            throw new Error("File Sheet đang yêu cầu đăng nhập (chưa bật chia sẻ 'Anyone with the link can view').");
-          }
-          allProducts = parseCsvText(csvText);
-          populateCategoryFilter(allProducts);
-          renderCatalog();
-        } catch (csvErr) {
-          container.innerHTML = `
-            <div class="empty-state">
-              Không tải được dữ liệu từ Google Sheets.<br>
-              <small>Chi tiết: ${escapeHtml(csvErr.message || gvizErr.message)}</small><br>
-              <small>Kiểm tra: (1) Sheet đã chọn <b>Share → Anyone with the link → Viewer</b>, (2) Tab tên chính xác là <b>khohang</b>.</small>
-            </div>
-          `;
-        }
-      }
-    }
-
-    document.getElementById("searchInput").addEventListener("input", renderCatalog);
-    document.getElementById("categorySelect").addEventListener("change", renderCatalog);
-
-    loadProducts();
-  </script>
-</body>
-</html>
+        display:
