@@ -2,296 +2,331 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>chodocau — đồ cũ, chất lượng mới</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>chodocau</title>
   <style>
     :root {
-      --bg-top: #eef6eb;
-      --bg-mid: #dbead4;
-      --bg-bot: #c3ddb8;
-      --card: #f8fbf7;
-      --tag-bg: #e7ede5;
-      --accent: #2b6e34;
-      --accent-dark: #1d4d24;
-      --text: #182619;
-      --muted: #586a59;
+      --lime-top: #eef5ea;
+      --lime-mid: #d7e8cf;
+      --lime-base: #9ec494;
+      --lime-deep: #4e8349;
+      --lime-dark: #285227;
+
+      --surface: rgba(255, 255, 255, 0.8);
+      --surface-hover: rgba(255, 255, 255, 0.95);
+      --border: rgba(40, 82, 39, 0.16);
+      --border-strong: rgba(40, 82, 39, 0.3);
+
+      --text: #182918;
+      --muted: #4b634a;
       --price: #c62828;
-      --border: rgba(29, 77, 36, 0.12);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      touch-action: manipulation;
+    }
 
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: var(--text);
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+      background: linear-gradient(180deg, var(--lime-top) 0%, var(--lime-mid) 45%, var(--lime-base) 100%);
+      line-height: 1.35;
     }
 
-    .wrap {
-      max-width: 760px;
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 12px 16px;
+      background: linear-gradient(180deg, rgba(238, 245, 234, 0.92), rgba(215, 232, 207, 0.88));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 12px 14px 64px;
-    }
-
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 2px 0 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: flex-start;
-      gap: 7px;
-    }
-
-    .brand-icon {
-      width: 21px;
-      height: 21px;
-      margin-top: 2px;
-      color: var(--accent);
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
-      line-height: 1.15;
-      color: var(--text);
-    }
-
-    .brand-sub {
-      margin: 2px 0 0;
-      font-size: 0.84rem;
-      font-weight: 400;
-      color: var(--muted);
-    }
-
-    .zalo-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: #2f5fa7;
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.9rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      flex-shrink: 0;
-    }
-
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .search-input,
-    .cat-select {
-      width: 100%;
-      height: 40px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.78);
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 400;
-      color: var(--text);
-      outline: none;
-    }
-
-    .search-input::placeholder {
-      color: #778778;
-    }
-
-    .search-input:focus,
-    .cat-select:focus {
-      background: #ffffff;
-      border-color: rgba(43, 110, 52, 0.35);
-    }
-
-    .status-note {
-      font-size: 0.78rem;
-      color: var(--muted);
-      padding: 0 2px 8px;
-    }
-
-    .section {
-      margin-bottom: 16px;
-    }
-
-    .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 2px 2px 8px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--lime-dark);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .zalo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--lime-dark);
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .zalo-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #0068ff;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 14px 40px;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 200px;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .search-box,
+    .select-box {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-box:focus,
+    .select-box:focus {
+      border-color: var(--lime-deep);
+      background: var(--surface-hover);
+    }
+
+    .section-group {
+      margin-bottom: 16px;
+    }
+
+    .section-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--border);
       cursor: pointer;
       user-select: none;
     }
 
-    .section-left {
+    .section-heading-left {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .section-name {
+    .section-heading {
       margin: 0;
-      font-size: 1.02rem;
+      font-size: 0.96rem;
       font-weight: 700;
-      color: var(--text);
+      color: var(--lime-dark);
     }
 
-    .section-count {
-      min-width: 22px;
-      height: 22px;
-      padding: 0 6px;
+    .section-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--lime-dark);
+      background: rgba(122, 173, 108, 0.28);
+      padding: 1px 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.76rem;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .section-toggle {
-      font-size: 0.82rem;
-      font-weight: 500;
+      font-size: 0.76rem;
       color: var(--muted);
-      white-space: nowrap;
     }
 
-    .section-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
     }
 
-    .section-list.collapsed {
+    .items-grid.collapsed {
       display: none;
     }
 
     .item-card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 15px;
-      box-shadow: 0 1px 4px rgba(29, 77, 36, 0.04);
-    }
-
-    .item-top {
+      border-radius: 12px;
+      padding: 9px 12px;
       display: flex;
-      align-items: flex-start;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .item-card:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .line-title-row {
+      display: flex;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
     }
 
-    .item-title {
+    .title-main {
       margin: 0;
-      font-size: 0.96rem;
-      font-weight: 700;
-      line-height: 1.3;
-      color: var(--accent);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .item-code {
-      background: var(--tag-bg);
-      color: var(--muted);
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 3px 7px;
-      border-radius: 6px;
-      letter-spacing: 0.02em;
+    .brand-prefix {
+      font-weight: 700;
+      color: var(--lime-deep);
+      margin-right: 4px;
+    }
+
+    .title-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       flex-shrink: 0;
     }
 
-    .item-tags {
+    .code-chip {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(40, 82, 39, 0.08);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .photo-icon-link {
+      text-decoration: none;
+      font-size: 0.82rem;
+      line-height: 1;
+    }
+
+    .line-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
+      gap: 4px;
     }
 
-    .tag {
-      background: var(--tag-bg);
-      color: #465747;
-      font-size: 0.76rem;
-      font-weight: 400;
-      padding: 3px 8px;
-      border-radius: 6px;
-      line-height: 1.25;
+    .clean-tag {
+      font-size: 0.72rem;
+      color: var(--text);
+      background: rgba(40, 82, 39, 0.09);
+      padding: 2px 7px;
+      border-radius: 999px;
     }
 
-    .item-price {
-      margin-top: 9px;
+    .line-price {
       font-size: 0.96rem;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--price);
     }
 
-    .empty-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+    .state-box {
       text-align: center;
+      padding: 28px 16px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       color: var(--muted);
-      font-size: 0.88rem;
+      word-break: break-word;
+    }
+
+    .retry-btn {
+      margin-top: 10px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--lime-dark);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 640px) {
+      .filter-bar { grid-template-columns: 1fr; }
+      .brand h1 { font-size: 1.05rem; }
+      .zalo-label { display: none; }
+      .zalo-pill { padding: 7px; border-radius: 10px; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="header">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
-        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 3L7 14" />
-          <path d="M15 3h3v3" />
-          <path d="M7 14c-1.8 1.8-2.2 4.5-1 6.2 1.2 1.7 3.9 2.1 5.7.3 1.5-1.5 1.7-3.8.5-5.5" />
-          <circle cx="18" cy="15" r="1.5" />
-          <path d="M18 16.5V19a2 2 0 0 1-4 0" />
-        </svg>
-        <div>
-          <h1 class="brand-title">chodocau</h1>
-          <p class="brand-sub">đồ cũ, chất lượng mới</p>
-        </div>
+        <h1>&#127907; chodocau</h1>
+        <p>&#273;&#7891; c&#361;, ch&#7845;t l&#432;&#7907;ng m&#7899;i</p>
       </div>
-      <a class="zalo-btn" href="https://zalo.me/0911610001" target="_blank" rel="noopener" title="Liên hệ Zalo 0911610001">Z</a>
-    </header>
+      <a id="zaloLink" class="zalo-pill" href="https://zalo.me/0911610001" target="_blank" rel="noopener noreferrer" title="Li&#234;n h&#7879; Zalo 0911610001">
+        <span class="zalo-mark">Z</span>
+        <span class="zalo-label">Zalo</span>
+      </a>
+    </div>
+  </header>
 
-    <div class="controls">
-      <input id="searchInput" class="search-input" type="search" placeholder="Tìm tên cần, máy câu, hãng, mã SP..." oninput="renderCatalog()" />
-      <select id="categoryFilter" class="cat-select" onchange="renderCatalog()">
-        <option value="">Tất cả danh mục</option>
+  <main class="container">
+    <div class="filter-bar">
+      <input id="searchInput" class="search-box" type="search" placeholder="T&#236;m t&#234;n c&#7847;n, m&#225;y c&#226;u, h&#227;ng, m&#227; SP..." autocomplete="off" />
+      <select id="categorySelect" class="select-box">
+        <option value="__ALL__">T&#7845;t c&#7843; danh m&#7909;c</option>
       </select>
     </div>
 
-    <div id="statusNote" class="status-note">Đang tải danh sách...</div>
-    <div id="catalogContainer"></div>
-  </div>
+    <div id="catalogContainer">
+      <div class="state-box">&#272;ang t&#7843;i danh s&#225;ch s&#7843;n ph&#7849;m...</div>
+    </div>
+  </main>
 
   <script>
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz2eOPdsKlhBZtrA71wA-heVZDYB_n8LWOkFhZ9Bz5j9GhG59jbqqdRkGqnShzmSUMesw/exec";
-    let items = [];
-    const collapsed = {};
+    var SHEET_ID = "1PozRsAAA4MxydtyP8w0j_LNaCSHKoVwvTrgO2wxl6kE";
+    var SHEET_NAME = "khohang";
+    var ZALO_PHONE = "0911610001";
 
-    function fmtVnd(n) {
-      return Number(n || 0).toLocaleString("vi-VN") + " đ";
-    }
+    var allProducts = [];
+    var collapsed = {};
+    var doneFlag = false;
+    var waitTimer = null;
 
     function esc(s) {
       return String(s || "")
@@ -301,142 +336,343 @@
         .replace(/"/g, "&quot;");
     }
 
-    function toggleSection(catKey) {
-      collapsed[catKey] = !collapsed[catKey];
-      renderCatalog();
-    }
-
-    function populateCategories(list) {
-      const sel = document.getElementById("categoryFilter");
-      const cur = sel.value;
-      const cats = Array.from(new Set(list.map(x => String(x.phanloai || "").trim()).filter(Boolean)));
-      sel.innerHTML = `<option value="">Tất cả danh mục</option>` +
-        cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-      if (cats.includes(cur)) sel.value = cur;
-    }
-
-    function buildTags(it) {
-      const tags = [];
-      const cl = String(it.chatluong || "").trim();
-      const bh = String(it.baohanh || "").trim();
-      if (cl) {
-        cl.split(",").map(s => s.trim()).filter(Boolean).forEach(t => tags.push(t));
+    function showError(msg) {
+      var box = document.getElementById("catalogContainer");
+      if (box) {
+        box.innerHTML =
+          '<div class="state-box">Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c danh s\u00e1ch s\u1ea3n ph\u1ea9m.<br>' +
+          '<small>' + esc(msg || "Vui l\u00f2ng th\u1eed l\u1ea1i.") + "</small><br>" +
+          '<button class="retry-btn" onclick="loadCatalog()">T\u1ea3i l\u1ea1i</button></div>';
       }
-      if (bh) {
-        tags.push(/^bảo hành/i.test(bh) || /^hết bảo hành/i.test(bh) ? bh : "Bảo hành " + bh);
+    }
+
+    window.onerror = function (msg) {
+      if (doneFlag) return;
+      doneFlag = true;
+      if (waitTimer) clearTimeout(waitTimer);
+      showError(msg || "L\u1ed7i script");
+    };
+
+    var zaloEl = document.getElementById("zaloLink");
+    if (zaloEl) zaloEl.href = "https://zalo.me/" + ZALO_PHONE.replace(/\D/g, "");
+
+    function fmtPrice(val) {
+      var n = Number(String(val || 0).replace(/[^\d.-]/g, ""));
+      return n ? n.toLocaleString("vi-VN") + " \u0111" : "Li\u00ean h\u1ec7";
+    }
+
+    function cleanUrl(u) {
+      var s = String(u || "").trim();
+      return /^https?:\/\//i.test(s) ? s : "";
+    }
+
+    function makeItem(obj) {
+      var tensp = String(obj.tensp || "").trim();
+      if (!tensp) return null;
+      var st = String(obj.tinhtrang || "").trim().toLowerCase();
+      if (st === "\u0111\u00e3 b\u00e1n" || st === "da ban") return null;
+
+      return {
+        phanloai: String(obj.phanloai || "").trim() || "Kh\u00e1c",
+        nhanhieu: String(obj.nhanhieu || "").trim(),
+        masp: String(obj.masp || "").trim(),
+        tensp: tensp,
+        tinhtrang: String(obj.tinhtrang || "").trim(),
+        chatluong: String(obj.chatluong || "").trim(),
+        baohanh: String(obj.baohanh || "").trim(),
+        giaban: String(obj.giaban || "").trim(),
+        anhsp: String(obj.anhsp || "").trim()
+      };
+    }
+
+    function parseGvizData(data) {
+      if (!data || data.status === "error") {
+        throw new Error((data && data.errors && data.errors[0] && (data.errors[0].detailed_message || data.errors[0].message)) || "L\u1ed7i truy v\u1ea5n Sheet");
       }
-      return tags;
-    }
+      var table = data.table || {};
+      var rawCols = table.cols || [];
+      var rows = table.rows || [];
+      var cols = [];
+      var i;
 
-    function renderItem(it) {
-      const title = ((it.nhanhieu ? String(it.nhanhieu).trim() + " " : "") + String(it.tensp || "").trim()).trim();
-      const tags = buildTags(it);
-
-      return `
-        <article class="item-card">
-          <div class="item-top">
-            <h3 class="item-title">${esc(title)}</h3>
-            ${it.masp ? `<span class="item-code">${esc(it.masp)}</span>` : ""}
-          </div>
-          ${tags.length ? `
-            <div class="item-tags">
-              ${tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}
-            </div>
-          ` : ""}
-          <div class="item-price">${fmtVnd(it.giaban)}</div>
-        </article>
-      `;
-    }
-
-    function renderCatalog() {
-      const kw = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const cat = document.getElementById("categoryFilter").value;
-
-      const filtered = items.filter(it => {
-        if (cat && String(it.phanloai || "").trim() !== cat) return false;
-        if (kw) {
-          const hay = `${it.masp} ${it.phanloai} ${it.nhanhieu} ${it.tensp} ${it.chatluong} ${it.baohanh}`.toLowerCase();
-          if (!hay.includes(kw)) return false;
+      for (i = 0; i < rawCols.length; i++) {
+        var lbl = String((rawCols[i] && rawCols[i].label) || "").trim().toLowerCase();
+        if (lbl) cols.push(lbl);
+        else {
+          var v0 = rows[0] && rows[0].c && rows[0].c[i] ? rows[0].c[i].v : "";
+          cols.push(v0 ? String(v0).trim().toLowerCase() : "col_" + i);
         }
-        return true;
-      });
+      }
 
-      const container = document.getElementById("catalogContainer");
-      if (!filtered.length) {
-        container.innerHTML = `<div class="empty-box">Không có sản phẩm phù hợp.</div>`;
+      var hasLabels = false;
+      for (i = 0; i < rawCols.length; i++) {
+        if (String((rawCols[i] && rawCols[i].label) || "").trim() !== "") {
+          hasLabels = true;
+          break;
+        }
+      }
+
+      var start = hasLabels ? 0 : 1;
+      var out = [];
+      var r;
+      for (r = start; r < rows.length; r++) {
+        var cells = (rows[r] && rows[r].c) || [];
+        var o = {};
+        var c;
+        for (c = 0; c < cells.length; c++) {
+          var cell = cells[c];
+          o[cols[c] || ("col_" + c)] = cell && cell.v !== null && cell.v !== undefined ? String(cell.v).trim() : "";
+        }
+        var it = makeItem(o);
+        if (it) out.push(it);
+      }
+      return out;
+    }
+
+    function parseGvizText(txt) {
+      var s = txt.indexOf("{");
+      var e = txt.lastIndexOf("}");
+      if (s === -1 || e === -1) throw new Error("D\u1eef li\u1ec7u tr\u1ea3 v\u1ec1 kh\u00f4ng h\u1ee3p l\u1ec7");
+      return parseGvizData(JSON.parse(txt.slice(s, e + 1)));
+    }
+
+    function splitCsv(line) {
+      var out = [], cur = "", q = false, i;
+      for (i = 0; i < line.length; i++) {
+        var ch = line[i];
+        if (ch === '"') {
+          if (q && line[i + 1] === '"') { cur += '"'; i++; }
+          else q = !q;
+        } else if (ch === "," && !q) {
+          out.push(cur.trim());
+          cur = "";
+        } else cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function parseCsvText(csv) {
+      var lines = csv.split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return [];
+      var headers = splitCsv(lines[0]).map(function (h) { return h.replace(/^\uFEFF/, "").toLowerCase(); });
+      var out = [], r;
+      for (r = 1; r < lines.length; r++) {
+        var cells = splitCsv(lines[r]), o = {}, c;
+        for (c = 0; c < headers.length; c++) o[headers[c]] = cells[c] || "";
+        var it = makeItem(o);
+        if (it) out.push(it);
+      }
+      return out;
+    }
+
+    function fillCategories(items) {
+      var sel = document.getElementById("categorySelect");
+      var prev = sel.value;
+      var seen = {}, cats = [], i;
+      for (i = 0; i < items.length; i++) {
+        var cat = items[i].phanloai || "Kh\u00e1c";
+        if (!seen[cat]) { seen[cat] = true; cats.push(cat); }
+      }
+      sel.innerHTML = '<option value="__ALL__">T\u1ea5t c\u1ea3 danh m\u1ee5c</option>';
+      for (i = 0; i < cats.length; i++) {
+        var op = document.createElement("option");
+        op.value = cats[i];
+        op.textContent = cats[i];
+        sel.appendChild(op);
+      }
+      sel.value = seen[prev] ? prev : "__ALL__";
+    }
+
+    function sortByName(a, b) {
+      return String(a.tensp || "").localeCompare(String(b.tensp || ""), "vi", { sensitivity: "base" });
+    }
+
+    function render() {
+      var kw = String(document.getElementById("searchInput").value || "").trim().toLowerCase();
+      var catSel = document.getElementById("categorySelect").value;
+      var box = document.getElementById("catalogContainer");
+      var list = [], i;
+
+      for (i = 0; i < allProducts.length; i++) {
+        var it = allProducts[i];
+        var okCat = catSel === "__ALL__" || it.phanloai === catSel;
+        var hay = (it.phanloai + " " + it.nhanhieu + " " + it.masp + " " + it.tensp + " " + it.chatluong + " " + it.baohanh).toLowerCase();
+        var okKw = !kw || hay.indexOf(kw) !== -1;
+        if (okCat && okKw) list.push(it);
+      }
+
+      if (!list.length) {
+        box.innerHTML = '<div class="state-box">Ch\u01b0a c\u00f3 s\u1ea3n ph\u1ea9m ph\u00f9 h\u1ee3p.</div>';
         return;
       }
 
-      const grouped = {};
-      filtered.forEach(it => {
-        const key = String(it.phanloai || "").trim() || "Khác";
-        if (!grouped[key]) grouped[key] = [];
-        grouped[key].push(it);
-      });
-
-      container.innerHTML = Object.keys(grouped).map(catName => {
-        const list = grouped[catName];
-        const isCollapsed = Boolean(collapsed[catName]);
-        const safeKey = esc(catName.replace(/'/g, "\\'"));
-        return `
-          <section class="section">
-            <div class="section-head" onclick="toggleSection('${safeKey}')">
-              <div class="section-left">
-                <h2 class="section-name">${esc(catName)}</h2>
-                <span class="section-count">${list.length}</span>
-              </div>
-              <span class="section-toggle">${isCollapsed ? "Mở ▼" : "Thu gọn ▲"}</span>
-            </div>
-            <div class="section-list ${isCollapsed ? "collapsed" : ""}">
-              ${list.map(renderItem).join("")}
-            </div>
-          </section>
-        `;
-      }).join("");
-    }
-
-    function loadData() {
-      const cbName = "__chodocau_init_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-      const timer = setTimeout(() => {
-        cleanup();
-        document.getElementById("statusNote").textContent = "Không tải được dữ liệu từ máy chủ";
-      }, 8000);
-
-      function cleanup() {
-        clearTimeout(timer);
-        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-        const sc = document.getElementById(cbName);
-        if (sc && sc.parentNode) sc.parentNode.removeChild(sc);
+      var groupNames = [], groups = {};
+      for (i = 0; i < list.length; i++) {
+        var g = list[i].phanloai || "Kh\u00e1c";
+        if (!groups[g]) { groups[g] = []; groupNames.push(g); }
+        groups[g].push(list[i]);
       }
 
-      window[cbName] = function (res) {
-        cleanup();
-        const stockList = res && res.ok && res.data && Array.isArray(res.data.stock) ? res.data.stock : null;
-        if (!stockList) {
-          document.getElementById("statusNote").textContent = "Lỗi dữ liệu phản hồi";
-          return;
-        }
-        items = stockList.filter(x => {
-          if (!String(x.tensp || "").trim()) return false;
-          const q = (x.soluong === "" || x.soluong === null || x.soluong === undefined) ? 1 : Number(x.soluong || 0);
-          return String(x.tinhtrang || "").trim() !== "Đã bán" && q > 0;
-        });
-        document.getElementById("statusNote").textContent = `${items.length} sản phẩm đang bán`;
-        populateCategories(items);
-        renderCatalog();
-      };
+      box.innerHTML = "";
+      var gIdx;
+      for (gIdx = 0; gIdx < groupNames.length; gIdx++) {
+        (function (catName) {
+          var items = groups[catName].slice().sort(sortByName);
+          var sec = document.createElement("section");
+          sec.className = "section-group";
+          var isClosed = !!collapsed[catName];
 
-      const sc = document.createElement("script");
-      sc.id = cbName;
-      sc.src = WEB_APP_URL + (WEB_APP_URL.includes("?") ? "&" : "?") + "action=init&callback=" + cbName + "&_t=" + Date.now();
-      sc.onerror = function () {
-        cleanup();
-        document.getElementById("statusNote").textContent = "Không kết nối được máy chủ";
-      };
-      document.body.appendChild(sc);
+          var hdr = document.createElement("div");
+          hdr.className = "section-heading-row";
+          hdr.innerHTML =
+            '<div class="section-heading-left">' +
+              '<h2 class="section-heading">' + esc(catName) + "</h2>" +
+              '<span class="section-badge">' + items.length + "</span>" +
+            "</div>" +
+            '<span class="section-toggle">' + (isClosed ? "M\u1edf \u25bc" : "Thu g\u1ecdn \u25b2") + "</span>";
+
+          var grid = document.createElement("div");
+          grid.className = "items-grid" + (isClosed ? " collapsed" : "");
+
+          hdr.onclick = function () {
+            collapsed[catName] = !collapsed[catName];
+            render();
+          };
+
+          var j;
+          for (j = 0; j < items.length; j++) {
+            var it = items[j];
+            var card = document.createElement("article");
+            card.className = "item-card";
+
+            var imgUrl = cleanUrl(it.anhsp);
+            var linkBtn = imgUrl
+              ? '<a class="photo-icon-link" href="' + esc(imgUrl) + '" target="_blank" rel="noopener noreferrer" title="Xem link \u1ea3nh">&#128279;</a>'
+              : "";
+
+            var tags = [];
+            if (it.chatluong) tags.push('<span class="clean-tag">' + esc(it.chatluong) + "</span>");
+            if (it.baohanh) tags.push('<span class="clean-tag">' + esc(it.baohanh) + "</span>");
+            if (it.tinhtrang && it.tinhtrang.toLowerCase() !== "s\u1eb5n s\u00e0ng b\u00e1n") {
+              tags.push('<span class="clean-tag">' + esc(it.tinhtrang) + "</span>");
+            }
+
+            card.innerHTML =
+              '<div class="line-title-row">' +
+                '<h3 class="title-main">' +
+                  (it.nhanhieu ? '<span class="brand-prefix">' + esc(it.nhanhieu) + "</span>" : "") +
+                  esc(it.tensp) +
+                "</h3>" +
+                '<div class="title-meta">' +
+                  linkBtn +
+                  (it.masp ? '<span class="code-chip">' + esc(it.masp) + "</span>" : "") +
+                "</div>" +
+              "</div>" +
+              (tags.length ? '<div class="line-tags">' + tags.join("") + "</div>" : "") +
+              '<div class="line-price">' + fmtPrice(it.giaban) + "</div>";
+
+            grid.appendChild(card);
+          }
+
+          sec.appendChild(hdr);
+          sec.appendChild(grid);
+          box.appendChild(sec);
+        })(groupNames[gIdx]);
+      }
     }
 
-    loadData();
+    function applyLoadedItems(items) {
+      if (doneFlag) return;
+      doneFlag = true;
+      if (waitTimer) clearTimeout(waitTimer);
+      allProducts = items;
+      fillCategories(allProducts);
+      render();
+    }
+
+    function sheetCallback(data) {
+      try {
+        applyLoadedItems(parseGvizData(data));
+      } catch (e) {
+        if (!doneFlag) {
+          doneFlag = true;
+          if (waitTimer) clearTimeout(waitTimer);
+          showError(e && e.message ? e.message : "L\u1ed7i d\u1eef li\u1ec7u Sheet");
+        }
+      }
+    }
+
+    function loadCatalog() {
+      var box = document.getElementById("catalogContainer");
+      if (box) box.innerHTML = '<div class="state-box">&#272;ang t\u1ea3i danh s\u00e1ch s\u1ea3n ph\u1ea9m...</div>';
+
+      doneFlag = false;
+      if (waitTimer) clearTimeout(waitTimer);
+
+      var stamp = "&_t=" + new Date().getTime();
+      var base = "https://docs.google.com/spreadsheets/d/" + encodeURIComponent(SHEET_ID);
+      var gvizUrl = base + "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
+      var csvUrl = base + "/export?format=csv&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
+
+      waitTimer = setTimeout(function () {
+        if (doneFlag) return;
+        var old = document.getElementById("sheetJsonpTag");
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+        var sc = document.createElement("script");
+        sc.id = "sheetJsonpTag";
+        sc.src = base + "/gviz/tq?tqx=responseHandler:sheetCallback&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
+        sc.onerror = function () {
+          if (!doneFlag) {
+            doneFlag = true;
+            showError("H\u1ebft th\u1eddi gian ch\u1edd ph\u1ea3n h\u1ed3i t\u1eeb Google Sheets.");
+          }
+        };
+        document.body.appendChild(sc);
+
+        setTimeout(function () {
+          if (!doneFlag) {
+            doneFlag = true;
+            showError("Kh\u00f4ng nh\u1eadn \u0111\u01b0\u1ee3c d\u1eef li\u1ec7u t\u1eeb Google Sheets.");
+          }
+        }, 4000);
+      }, 3500);
+
+      if (typeof fetch === "function") {
+        fetch(gvizUrl, { cache: "no-store" })
+          .then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.text();
+          })
+          .then(function (txt) {
+            applyLoadedItems(parseGvizText(txt));
+          })
+          .catch(function () {
+            fetch(csvUrl, { cache: "no-store" })
+              .then(function (r2) {
+                if (!r2.ok) throw new Error("CSV HTTP " + r2.status);
+                return r2.text();
+              })
+              .then(function (csvTxt) {
+                if (/<!doctype html>|<html/i.test(csvTxt)) {
+                  throw new Error("Sheet ch\u01b0a b\u1eadt chia s\u1ebb c\u00f4ng khai.");
+                }
+                applyLoadedItems(parseCsvText(csvTxt));
+              })
+              .catch(function (e2) {
+                if (!doneFlag) {
+                  doneFlag = true;
+                  if (waitTimer) clearTimeout(waitTimer);
+                  showError(e2 && e2.message ? e2.message : "L\u1ed7i k\u1ebft n\u1ed1i");
+                }
+              });
+          });
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("categorySelect").addEventListener("change", render);
+    loadCatalog();
   </script>
 </body>
 </html>
