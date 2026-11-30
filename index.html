@@ -29,7 +29,6 @@
       line-height: 1.45;
     }
 
-    /* Header + Logo Zalo góc trên cùng */
     .topbar {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
       color: #fff;
@@ -97,7 +96,6 @@
       line-height: 1;
     }
 
-    /* Thanh lọc */
     .container {
       max-width: 1120px;
       margin: 0 auto;
@@ -129,7 +127,6 @@
       box-shadow: 0 0 0 3px rgba(20, 122, 99, 0.14);
     }
 
-    /* Nhóm theo phanloai */
     .category-section {
       margin-bottom: 24px;
     }
@@ -171,7 +168,6 @@
       color: var(--muted);
     }
 
-    /* Lưới sản phẩm (không khung ảnh lớn, chỉ có biểu tượng link ảnh nếu có) */
     .product-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -288,6 +284,7 @@
       background: #fff;
       border-radius: 10px;
       border: 1px solid var(--border);
+      word-break: break-word;
     }
 
     @media (max-width: 640px) {
@@ -351,4 +348,286 @@
     // ====== CẤU HÌNH CỬA HÀNG ======
     const SHEET_ID = "1PozRsAAA4MxydtyP8w0j_LNaCSHKoVwvTrgO2wxl6kE";
     const SHEET_NAME = "khohang";
-    const ZALO_PHONE = "0911610
+    const ZALO_PHONE = "0911610001";
+    // ==============================
+
+    document.getElementById("zaloLink").href = `https://zalo.me/${ZALO_PHONE.replace(/\D/g, "")}`;
+
+    let allProducts = [];
+    const collapsedCategories = new Set();
+
+    function formatVnd(amount) {
+      const num = Number(String(amount || 0).replace(/[^\d.-]/g, ""));
+      if (!num) return "Liên hệ";
+      return num.toLocaleString("vi-VN") + " đ";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function sanitizeUrl(url) {
+      const trimmed = String(url || "").trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return "";
+    }
+
+    function normalizeRowObject(rawObj) {
+      const status = String(rawObj.tinhtrang || "").trim().toLowerCase();
+      const tensp = String(rawObj.tensp || "").trim();
+      if (!tensp) return null;
+      if (status === "đã bán" || status === "da ban") return null;
+
+      return {
+        phanloai: String(rawObj.phanloai || "").trim() || "Khác",
+        nhanhieu: String(rawObj.nhanhieu || "").trim(),
+        masp: String(rawObj.masp || "").trim(),
+        tensp,
+        tinhtrang: String(rawObj.tinhtrang || "").trim(),
+        chatluong: String(rawObj.chatluong || "").trim(),
+        baohanh: String(rawObj.baohanh || "").trim(),
+        giaban: String(rawObj.giaban || "").trim(),
+        anhsp: String(rawObj.anhsp || "").trim()
+      };
+    }
+
+    function parseGvizRows(gvizText) {
+      const match = gvizText.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?\s*$/);
+      if (!match) throw new Error("Phản hồi GViz không hợp lệ (có thể Sheet chưa bật chia sẻ công khai hoặc sai tên tab).");
+
+      const json = JSON.parse(match[1]);
+      if (json.status === "error") {
+        const reason = json.errors?.[0]?.detailed_message || json.errors?.[0]?.message || "Lỗi truy vấn Sheet";
+        throw new Error(reason);
+      }
+
+      const rawCols = json.table?.cols || [];
+      const rows = json.table?.rows || [];
+
+      const cols = rawCols.map((c, idx) => {
+        const lbl = String(c.label || "").trim().toLowerCase();
+        if (lbl) return lbl;
+        const firstVal = rows[0]?.c?.[idx]?.v;
+        return firstVal ? String(firstVal).trim().toLowerCase() : `col_${idx}`;
+      });
+
+      const startIdx = rawCols.some(c => String(c.label || "").trim() !== "") ? 0 : 1;
+
+      return rows
+        .slice(startIdx)
+        .map(r => {
+          const obj = {};
+          (r.c || []).forEach((cell, idx) => {
+            const key = cols[idx] || `col_${idx}`;
+            obj[key] = cell && cell.v !== null && cell.v !== undefined ? String(cell.v).trim() : "";
+          });
+          return normalizeRowObject(obj);
+        })
+        .filter(Boolean);
+    }
+
+    function parseCsvLine(line) {
+      const result = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          result.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur.trim());
+      return result;
+    }
+
+    function parseCsvText(csvText) {
+      const lines = csvText.split(/\r?\n/).filter(l => l.trim() !== "");
+      if (lines.length < 2) return [];
+      const headers = parseCsvLine(lines[0]).map(h => h.replace(/^\uFEFF/, "").toLowerCase());
+      return lines
+        .slice(1)
+        .map(line => {
+          const cells = parseCsvLine(line);
+          const obj = {};
+          headers.forEach((h, i) => {
+            obj[h] = cells[i] || "";
+          });
+          return normalizeRowObject(obj);
+        })
+        .filter(Boolean);
+    }
+
+    function populateCategoryFilter(products) {
+      const select = document.getElementById("categorySelect");
+      const currentVal = select.value;
+      const categories = [...new Set(products.map(p => p.phanloai || "Khác"))];
+
+      select.innerHTML = `<option value="__ALL__">Tất cả danh mục</option>`;
+      categories.forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        select.appendChild(opt);
+      });
+
+      if ([...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function renderCatalog() {
+      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+      const selectedCategory = document.getElementById("categorySelect").value;
+      const container = document.getElementById("catalogContainer");
+
+      const filtered = allProducts.filter(item => {
+        const matchCat = selectedCategory === "__ALL__" || item.phanloai === selectedCategory;
+        const hay = `${item.phanloai} ${item.nhanhieu} ${item.masp} ${item.tensp} ${item.chatluong} ${item.baohanh}`.toLowerCase();
+        const matchText = !keyword || hay.includes(keyword);
+        return matchCat && matchText;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">Chưa có sản phẩm nào đang bán (hoặc không khớp từ khóa lọc).</div>`;
+        return;
+      }
+
+      const grouped = new Map();
+      filtered.forEach(item => {
+        const cat = item.phanloai || "Khác";
+        if (!grouped.has(cat)) grouped.set(cat, []);
+        grouped.get(cat).push(item);
+      });
+
+      container.innerHTML = "";
+
+      grouped.forEach((items, categoryName) => {
+        const section = document.createElement("section");
+        section.className = "category-section";
+
+        const isCollapsed = collapsedCategories.has(categoryName);
+
+        const header = document.createElement("div");
+        header.className = "category-header";
+        header.innerHTML = `
+          <h2 class="category-title">
+            <span>${escapeHtml(categoryName)}</span>
+            <span class="category-count">${items.length}</span>
+          </h2>
+          <span class="toggle-hint">${isCollapsed ? "Mở ▼" : "Thu gọn ▲"}</span>
+        `;
+
+        const grid = document.createElement("div");
+        grid.className = "product-grid" + (isCollapsed ? " collapsed" : "");
+
+        header.addEventListener("click", () => {
+          if (collapsedCategories.has(categoryName)) {
+            collapsedCategories.delete(categoryName);
+          } else {
+            collapsedCategories.add(categoryName);
+          }
+          renderCatalog();
+        });
+
+        items.forEach(item => {
+          const card = document.createElement("article");
+          card.className = "card";
+
+          const safeImgUrl = sanitizeUrl(item.anhsp);
+          const imgIconHtml = safeImgUrl
+            ? `<a class="img-link-btn" href="${escapeHtml(safeImgUrl)}" target="_blank" rel="noopener noreferrer" title="Xem link ảnh sản phẩm">🔗</a>`
+            : "";
+
+          const tagsHtml = [];
+          if (item.chatluong) {
+            tagsHtml.push(`<span class="tag">${escapeHtml(item.chatluong)}</span>`);
+          }
+          if (item.baohanh) {
+            tagsHtml.push(`<span class="tag warranty">BH: ${escapeHtml(item.baohanh)}</span>`);
+          }
+          if (item.tinhtrang && item.tinhtrang.toLowerCase() !== "sẵn sàng bán") {
+            tagsHtml.push(`<span class="tag status">${escapeHtml(item.tinhtrang)}</span>`);
+          }
+
+          card.innerHTML = `
+            <div>
+              <div class="card-top">
+                <span>${escapeHtml(item.nhanhieu || categoryName)}</span>
+                <div class="card-top-right">
+                  ${imgIconHtml}
+                  ${item.masp ? `<span class="masp-tag">${escapeHtml(item.masp)}</span>` : ""}
+                </div>
+              </div>
+              <h3 class="product-name">${escapeHtml(item.tensp)}</h3>
+              ${tagsHtml.length ? `<div class="tags">${tagsHtml.join("")}</div>` : ""}
+            </div>
+            <div class="price">${formatVnd(item.giaban)}</div>
+          `;
+
+          grid.appendChild(card);
+        });
+
+        section.appendChild(header);
+        section.appendChild(grid);
+        container.appendChild(section);
+      });
+    }
+
+    async function loadProducts() {
+      const container = document.getElementById("catalogContainer");
+      const gvizUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+      const csvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+      try {
+        const res = await fetch(gvizUrl, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        allProducts = parseGvizRows(text);
+        populateCategoryFilter(allProducts);
+        renderCatalog();
+        return;
+      } catch (gvizErr) {
+        try {
+          const csvRes = await fetch(csvUrl, { cache: "no-store" });
+          if (!csvRes.ok) throw new Error("CSV HTTP " + csvRes.status);
+          const csvText = await csvRes.text();
+          if (/<!doctype html>|<html/i.test(csvText)) {
+            throw new Error("File Sheet đang yêu cầu đăng nhập (chưa bật chia sẻ 'Anyone with the link can view').");
+          }
+          allProducts = parseCsvText(csvText);
+          populateCategoryFilter(allProducts);
+          renderCatalog();
+        } catch (csvErr) {
+          container.innerHTML = `
+            <div class="empty-state">
+              Không tải được dữ liệu từ Google Sheets.<br>
+              <small>Chi tiết: ${escapeHtml(csvErr.message || gvizErr.message)}</small><br>
+              <small>Kiểm tra: (1) Sheet đã chọn <b>Share → Anyone with the link → Viewer</b>, (2) Tab tên chính xác là <b>khohang</b>.</small>
+            </div>
+          `;
+        }
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderCatalog);
+    document.getElementById("categorySelect").addEventListener("change", renderCatalog);
+
+    loadProducts();
+  </script>
+</body>
+</html>
