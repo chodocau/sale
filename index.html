@@ -6,97 +6,45 @@
   <title>chodocau</title>
   <style>
     :root {
-      --royal-deep: #071926;
-      --royal-mid: #0c2d48;
-      --royal-emerald: #0b3b3c;
-      --royal-accent: #4fd1c5;
-      --royal-gold: #e6c875;
-
-      --glass-bg: rgba(255, 255, 255, 0.09);
-      --glass-bg-strong: rgba(255, 255, 255, 0.14);
-      --glass-card: rgba(14, 34, 52, 0.56);
-      --glass-card-hover: rgba(20, 48, 72, 0.72);
+      --bg-deep: #061523;
+      --bg-mid: #0b2b45;
+      --bg-teal: #0b3d3e;
+      --accent: #4fd1c5;
+      --gold: #e6c875;
+      --glass: rgba(255, 255, 255, 0.1);
+      --glass-strong: rgba(255, 255, 255, 0.16);
       --glass-border: rgba(255, 255, 255, 0.22);
-      --glass-highlight: rgba(255, 255, 255, 0.36);
-
-      --text-main: #f4f8fb;
-      --text-soft: rgba(244, 248, 251, 0.74);
-      --price-color: #ff9e80;
-      --zalo-blue: #2980ff;
+      --glass-shine: rgba(255, 255, 255, 0.38);
+      --text: #f3f8fc;
+      --muted: rgba(243, 248, 252, 0.72);
+      --price: #ff9e80;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
-    html, body {
+    body {
       margin: 0;
-      min-height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: var(--text-main);
-      background-color: var(--royal-deep);
-      line-height: 1.45;
-      overflow-x: hidden;
-    }
-
-    /* Nền xanh quý tộc hoàng gia có ánh sáng khúc xạ kiểu Liquid Glass */
-    .royal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
       background:
-        radial-gradient(circle at 12% 10%, rgba(16, 86, 112, 0.78) 0%, transparent 48%),
-        radial-gradient(circle at 86% 16%, rgba(12, 68, 76, 0.72) 0%, transparent 46%),
-        radial-gradient(circle at 50% 85%, rgba(18, 46, 86, 0.75) 0%, transparent 55%),
-        linear-gradient(155deg, #061320 0%, #0a2338 48%, #071926 100%);
+        radial-gradient(circle at 15% 10%, rgba(16, 94, 118, 0.75), transparent 45%),
+        radial-gradient(circle at 85% 18%, rgba(12, 72, 82, 0.72), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(22, 54, 98, 0.75), transparent 55%),
+        linear-gradient(155deg, var(--bg-deep), var(--bg-mid) 52%, var(--bg-deep));
+      line-height: 1.45;
     }
 
-    .glass-orb {
-      position: fixed;
-      border-radius: 999px;
-      filter: blur(55px);
-      pointer-events: none;
-      z-index: -1;
-      opacity: 0.45;
-    }
-
-    .orb-1 {
-      width: 340px;
-      height: 340px;
-      top: -80px;
-      left: -60px;
-      background: radial-gradient(circle, #1d7874, transparent 70%);
-    }
-
-    .orb-2 {
-      width: 380px;
-      height: 380px;
-      top: 22%;
-      right: -110px;
-      background: radial-gradient(circle, #1e56a0, transparent 70%);
-    }
-
-    .orb-3 {
-      width: 300px;
-      height: 300px;
-      bottom: -70px;
-      left: 22%;
-      background: radial-gradient(circle, rgba(230, 200, 117, 0.35), transparent 72%);
-    }
-
-    /* Header Liquid Glass */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 20;
       padding: 14px 20px;
-      background: rgba(9, 26, 42, 0.62);
-      backdrop-filter: blur(22px) saturate(165%);
-      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      background: rgba(8, 25, 42, 0.65);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
       border-bottom: 1px solid var(--glass-border);
-      box-shadow:
-        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-        0 10px 30px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
     }
 
     .topbar-inner {
@@ -105,59 +53,46 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.24rem;
+      font-size: 1.22rem;
       font-weight: 700;
-      letter-spacing: 0.3px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: #ffffff;
-      text-shadow: 0 1px 10px rgba(79, 209, 197, 0.22);
+      color: #fff;
     }
 
     .brand p {
-      margin: 3px 0 0;
+      margin: 2px 0 0;
       font-size: 0.85rem;
-      color: var(--royal-gold);
+      color: var(--gold);
       font-weight: 500;
-      letter-spacing: 0.2px;
     }
 
-    .zalo-top-btn {
+    .zalo-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      text-decoration: none;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 0.86rem;
       padding: 8px 14px;
       border-radius: 999px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.86rem;
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
-      border: 1px solid var(--glass-highlight);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.45),
-        0 6px 18px rgba(0, 0, 0, 0.25);
-      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      border: 1px solid var(--glass-shine);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 6px 18px rgba(0, 0, 0, 0.25);
       white-space: nowrap;
     }
 
-    .zalo-top-btn:hover {
-      transform: translateY(-1px);
+    .zalo-btn:hover {
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.14));
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.6),
-        0 8px 22px rgba(0, 104, 255, 0.28);
     }
 
-    .zalo-badge {
+    .zalo-icon {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -168,10 +103,8 @@
       color: #fff;
       font-size: 0.74rem;
       font-weight: 800;
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5);
     }
 
-    /* Container & Toolbar */
     .container {
       max-width: 1140px;
       margin: 0 auto;
@@ -180,137 +113,104 @@
 
     .toolbar {
       display: grid;
-      grid-template-columns: 1fr 235px;
+      grid-template-columns: 1fr 230px;
       gap: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .search-input,
     .category-select {
       width: 100%;
-      padding: 11px 15px;
+      padding: 11px 14px;
       border-radius: 14px;
       border: 1px solid var(--glass-border);
-      background: var(--glass-bg);
+      background: var(--glass);
       backdrop-filter: blur(18px) saturate(150%);
       -webkit-backdrop-filter: blur(18px) saturate(150%);
-      color: var(--text-main);
+      color: var(--text);
       font-size: 0.94rem;
       outline: none;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        0 6px 20px rgba(0, 0, 0, 0.18);
-      transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 20px rgba(0, 0, 0, 0.2);
     }
 
-    .search-input::placeholder {
-      color: var(--text-soft);
-    }
-
+    .search-input::placeholder { color: var(--muted); }
     .search-input:focus,
     .category-select:focus {
-      border-color: var(--royal-accent);
-      background: var(--glass-bg-strong);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.35),
-        0 0 0 3px rgba(79, 209, 197, 0.2),
-        0 8px 24px rgba(0, 0, 0, 0.25);
+      border-color: var(--accent);
+      background: var(--glass-strong);
     }
 
     .category-select option {
-      background: #0b2236;
-      color: #f4f8fb;
+      background: #092238;
+      color: #f3f8fc;
     }
 
-    /* Nhóm danh mục phanloai */
-    .category-section {
-      margin-bottom: 26px;
-    }
+    .category-section { margin-bottom: 24px; }
 
     .category-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
-      margin-bottom: 14px;
+      padding: 11px 16px;
+      margin-bottom: 12px;
       border-radius: 16px;
       background: linear-gradient(120deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(155%);
+      -webkit-backdrop-filter: blur(18px) saturate(155%);
       border: 1px solid var(--glass-border);
-      border-left: 4px solid var(--royal-gold);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.28),
-        0 8px 24px rgba(0, 0, 0, 0.22);
+      border-left: 4px solid var(--gold);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 22px rgba(0, 0, 0, 0.22);
       cursor: pointer;
       user-select: none;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .category-header:hover {
-      background: linear-gradient(120deg, rgba(255, 255, 255, 0.19), rgba(255, 255, 255, 0.08));
     }
 
     .category-title {
       margin: 0;
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 700;
       display: flex;
       align-items: center;
       gap: 10px;
-      color: #ffffff;
     }
 
     .category-count {
       background: rgba(79, 209, 197, 0.18);
       border: 1px solid rgba(79, 209, 197, 0.42);
-      color: var(--royal-accent);
+      color: var(--accent);
       font-size: 0.78rem;
       font-weight: 700;
       padding: 2px 9px;
       border-radius: 999px;
     }
 
-    .toggle-hint {
-      font-size: 0.8rem;
-      color: var(--text-soft);
-    }
+    .toggle-hint { font-size: 0.8rem; color: var(--muted); }
 
-    /* Lưới thẻ sản phẩm Liquid Glass */
     .product-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 14px;
     }
 
-    .product-grid.collapsed {
-      display: none;
-    }
+    .product-grid.collapsed { display: none; }
 
     .card {
-      position: relative;
       border-radius: 18px;
       padding: 15px 16px;
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(155%);
+      -webkit-backdrop-filter: blur(18px) saturate(155%);
       border: 1px solid var(--glass-border);
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.3),
-        0 10px 26px rgba(0, 0, 0, 0.25);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 10px 24px rgba(0, 0, 0, 0.25);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
 
     .card:hover {
       transform: translateY(-2px);
-      border-color: var(--glass-highlight);
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.45),
-        0 14px 32px rgba(0, 0, 0, 0.34);
+      border-color: var(--glass-shine);
     }
 
     .card-top {
@@ -321,8 +221,8 @@
       font-size: 0.75rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--royal-accent);
+      letter-spacing: 0.4px;
+      color: var(--accent);
     }
 
     .card-top-right {
@@ -334,7 +234,7 @@
     .masp-tag {
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.18);
-      color: var(--text-main);
+      color: var(--text);
       padding: 2px 7px;
       border-radius: 7px;
       font-size: 0.72rem;
@@ -351,22 +251,18 @@
       border-radius: 8px;
       background: rgba(79, 209, 197, 0.18);
       border: 1px solid rgba(79, 209, 197, 0.45);
-      color: #ffffff;
+      color: #fff;
       text-decoration: none;
       font-size: 0.85rem;
-      transition: transform 0.15s ease, background 0.15s ease;
     }
 
-    .img-link-btn:hover {
-      transform: scale(1.06);
-      background: rgba(79, 209, 197, 0.32);
-    }
+    .img-link-btn:hover { background: rgba(79, 209, 197, 0.32); }
 
     .product-name {
       margin: 6px 0 0;
       font-size: 1.02rem;
       font-weight: 700;
-      color: #ffffff;
+      color: #fff;
     }
 
     .tags {
@@ -382,7 +278,7 @@
       border-radius: 999px;
       background: rgba(230, 200, 117, 0.16);
       border: 1px solid rgba(230, 200, 117, 0.34);
-      color: var(--royal-gold);
+      color: var(--gold);
       font-weight: 500;
     }
 
@@ -401,17 +297,16 @@
     .price {
       font-size: 1.1rem;
       font-weight: 800;
-      color: var(--price-color);
+      color: var(--price);
       padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.14);
-      text-shadow: 0 1px 10px rgba(255, 158, 128, 0.22);
     }
 
     .empty-state {
       text-align: center;
-      padding: 38px 18px;
-      color: var(--text-soft);
-      background: var(--glass-bg);
+      padding: 36px 18px;
+      color: var(--muted);
+      background: var(--glass);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border-radius: 16px;
@@ -420,17 +315,194 @@
     }
 
     @media (max-width: 640px) {
-      .toolbar {
-        grid-template-columns: 1fr;
+      .toolbar { grid-template-columns: 1fr; }
+      .brand h1 { font-size: 1.06rem; }
+      .brand p { font-size: 0.78rem; }
+      .zalo-label { display: none; }
+      .zalo-btn { padding: 8px; border-radius: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>&#127907; chodocau</h1>
+        <p>&#273;&#7891; c&#361;, ch&#7845;t l&#432;&#7907;ng m&#7899;i</p>
+      </div>
+      <a id="zaloLink" class="zalo-btn" href="https://zalo.me/0911610001" target="_blank" rel="noopener noreferrer" title="Li&#234;n h&#7879; Zalo 0911610001">
+        <span class="zalo-icon">Z</span>
+        <span class="zalo-label">Zalo</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <input id="searchInput" class="search-input" type="search" placeholder="T&#236;m t&#234;n c&#7847;n, m&#225;y c&#226;u, h&#227;ng, m&#227; SP..." autocomplete="off" />
+      <select id="categorySelect" class="category-select">
+        <option value="__ALL__">T&#7845;t c&#7843; danh m&#7909;c</option>
+      </select>
+    </div>
+
+    <div id="catalogContainer">
+      <div class="empty-state">&#272;ang t&#7843;i danh s&#225;ch s&#7843;n ph&#7849;m...</div>
+    </div>
+  </main>
+
+  <script>
+    const SHEET_ID = "1PozRsAAA4MxydtyP8w0j_LNaCSHKoVwvTrgO2wxl6kE";
+    const SHEET_NAME = "khohang";
+    const ZALO_PHONE = "0911610001";
+
+    window.addEventListener("error", function (ev) {
+      const box = document.getElementById("catalogContainer");
+      if (box) {
+        box.innerHTML = '<div class="empty-state">L&#7895;i script: ' + esc(ev.message || "Kh&#244;ng r&#245;") + "</div>";
+      }
+    });
+
+    document.getElementById("zaloLink").href = "https://zalo.me/" + ZALO_PHONE.replace(/\D/g, "");
+
+    let allProducts = [];
+    const collapsed = new Set();
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtPrice(val) {
+      const n = Number(String(val || 0).replace(/[^\d.-]/g, ""));
+      return n ? n.toLocaleString("vi-VN") + " \u0111" : "Li\u00ean h\u1ec7";
+    }
+
+    function cleanUrl(u) {
+      const s = String(u || "").trim();
+      return /^https?:\/\//i.test(s) ? s : "";
+    }
+
+    function makeItem(obj) {
+      const tensp = String(obj.tensp || "").trim();
+      if (!tensp) return null;
+      const st = String(obj.tinhtrang || "").trim().toLowerCase();
+      if (st === "\u0111\u00e3 b\u00e1n" || st === "da ban") return null;
+
+      return {
+        phanloai: String(obj.phanloai || "").trim() || "Kh\u00e1c",
+        nhanhieu: String(obj.nhanhieu || "").trim(),
+        masp: String(obj.masp || "").trim(),
+        tensp: tensp,
+        tinhtrang: String(obj.tinhtrang || "").trim(),
+        chatluong: String(obj.chatluong || "").trim(),
+        baohanh: String(obj.baohanh || "").trim(),
+        giaban: String(obj.giaban || "").trim(),
+        anhsp: String(obj.anhsp || "").trim()
+      };
+    }
+
+    function parseGviz(txt) {
+      const start = txt.indexOf("{");
+      const end = txt.lastIndexOf("}");
+      if (start === -1 || end === -1) throw new Error("D\u1eef li\u1ec7u GViz tr\u1ed1ng ho\u1eb7c kh\u00f4ng c\u00f4ng khai.");
+      const data = JSON.parse(txt.slice(start, end + 1));
+      if (data.status === "error") {
+        throw new Error(data.errors?.[0]?.detailed_message || data.errors?.[0]?.message || "L\u1ed7i Sheet");
+      }
+      const rawCols = data.table?.cols || [];
+      const rows = data.table?.rows || [];
+      const cols = rawCols.map((c, i) => {
+        const lbl = String(c.label || "").trim().toLowerCase();
+        if (lbl) return lbl;
+        const v0 = rows[0]?.c?.[i]?.v;
+        return v0 ? String(v0).trim().toLowerCase() : "col_" + i;
+      });
+      const skipHeader = rawCols.some(c => String(c.label || "").trim() !== "") ? 0 : 1;
+      return rows.slice(skipHeader).map(r => {
+        const o = {};
+        (r.c || []).forEach((cell, i) => {
+          o[cols[i] || ("col_" + i)] = cell && cell.v !== null && cell.v !== undefined ? String(cell.v).trim() : "";
+        });
+        return makeItem(o);
+      }).filter(Boolean);
+    }
+
+    function splitCsv(line) {
+      const out = [];
+      let cur = "";
+      let q = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (q && line[i + 1] === '"') { cur += '"'; i++; }
+          else { q = !q; }
+        } else if (ch === "," && !q) {
+          out.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function parseCsv(csv) {
+      const lines = csv.split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return [];
+      const headers = splitCsv(lines[0]).map(h => h.replace(/^\uFEFF/, "").toLowerCase());
+      return lines.slice(1).map(line => {
+        const cells = splitCsv(line);
+        const o = {};
+        headers.forEach((h, i) => { o[h] = cells[i] || ""; });
+        return makeItem(o);
+      }).filter(Boolean);
+    }
+
+    function fillCategories(items) {
+      const sel = document.getElementById("categorySelect");
+      const prev = sel.value;
+      const cats = [...new Set(items.map(x => x.phanloai || "Kh\u00e1c"))];
+      sel.innerHTML = '<option value="__ALL__">T\u1ea5t c\u1ea3 danh m\u1ee5c</option>';
+      cats.forEach(c => {
+        const op = document.createElement("option");
+        op.value = c;
+        op.textContent = c;
+        sel.appendChild(op);
+      });
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function render() {
+      const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+      const catSel = document.getElementById("categorySelect").value;
+      const box = document.getElementById("catalogContainer");
+
+      const list = allProducts.filter(it => {
+        const okCat = catSel === "__ALL__" || it.phanloai === catSel;
+        const txt = (it.phanloai + " " + it.nhanhieu + " " + it.masp + " " + it.tensp + " " + it.chatluong + " " + it.baohanh).toLowerCase();
+        return okCat && (!kw || txt.indexOf(kw) !== -1);
+      });
+
+      if (!list.length) {
+        box.innerHTML = '<div class="empty-state">Ch\u01b0a c\u00f3 s\u1ea3n ph\u1ea9m ph\u00f9 h\u1ee3p.</div>';
+        return;
       }
 
-      .brand h1 {
-        font-size: 1.06rem;
-      }
+      const groups = new Map();
+      list.forEach(it => {
+        const g = it.phanloai || "Kh\u00e1c";
+        if (!groups.has(g)) groups.set(g, []);
+        groups.get(g).push(it);
+      });
 
-      .brand p {
-        font-size: 0.78rem;
-      }
+      box.innerHTML = "";
+      groups.forEach((items, catName) => {
+        const sec = document.createElement("section");
+        sec.className = "category-section";
+        const isClosed = collapsed.has(catName);
 
-      .zalo-text {
-        display:
+        const hdr = document.
