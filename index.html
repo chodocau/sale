@@ -12,8 +12,8 @@
       --lime-deep: #4e8349;
       --lime-dark: #285227;
 
-      --surface: rgba(255, 255, 255, 0.78);
-      --surface-hover: rgba(255, 255, 255, 0.94);
+      --surface: rgba(255, 255, 255, 0.8);
+      --surface-hover: rgba(255, 255, 255, 0.95);
       --border: rgba(40, 82, 39, 0.16);
       --border-strong: rgba(40, 82, 39, 0.3);
 
@@ -173,7 +173,6 @@
       color: var(--muted);
     }
 
-    /* Lưới gọn, ít khoảng trống */
     .items-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -184,7 +183,6 @@
       display: none;
     }
 
-    /* Thẻ tối đa 3 dòng gọn gàng */
     .item-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -200,7 +198,6 @@
       border-color: var(--border-strong);
     }
 
-    /* Dòng 1: nhanhieu đứng trước tensp + mã/link gọn */
     .line-title-row {
       display: flex;
       align-items: baseline;
@@ -245,7 +242,6 @@
       line-height: 1;
     }
 
-    /* Dòng 2: tag nguyên bản */
     .line-tags {
       display: flex;
       flex-wrap: wrap;
@@ -260,7 +256,6 @@
       border-radius: 999px;
     }
 
-    /* Dòng 3: giá */
     .line-price {
       font-size: 0.96rem;
       font-weight: 800;
@@ -289,22 +284,10 @@
     }
 
     @media (max-width: 640px) {
-      .filter-bar {
-        grid-template-columns: 1fr;
-      }
-
-      .brand h1 {
-        font-size: 1.05rem;
-      }
-
-      .zalo-label {
-        display: none;
-      }
-
-      .zalo-pill {
-        padding: 7px;
-        border-radius: 10px;
-      }
+      .filter-bar { grid-template-columns: 1fr; }
+      .brand h1 { font-size: 1.05rem; }
+      .zalo-label { display: none; }
+      .zalo-pill { padding: 7px; border-radius: 10px; }
     }
   </style>
 </head>
@@ -342,18 +325,8 @@
 
     var allProducts = [];
     var collapsed = {};
-
-    window.onerror = function (msg) {
-      var box = document.getElementById("catalogContainer");
-      if (box) {
-        box.innerHTML = '<div class="state-box">L&#7895;i: ' + esc(msg || "Kh&#244;ng r&#245;") + '<br><button class="retry-btn" onclick="loadProducts()">T&#7843;i l&#7841;i</button></div>';
-      }
-    };
-
-    var zaloEl = document.getElementById("zaloLink");
-    if (zaloEl) {
-      zaloEl.href = "https://zalo.me/" + ZALO_PHONE.replace(/\D/g, "");
-    }
+    var doneFlag = false;
+    var waitTimer = null;
 
     function esc(s) {
       return String(s || "")
@@ -362,6 +335,26 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+    function showError(msg) {
+      var box = document.getElementById("catalogContainer");
+      if (box) {
+        box.innerHTML =
+          '<div class="state-box">Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c danh s\u00e1ch s\u1ea3n ph\u1ea9m.<br>' +
+          '<small>' + esc(msg || "Vui l\u00f2ng th\u1eed l\u1ea1i.") + "</small><br>" +
+          '<button class="retry-btn" onclick="loadCatalog()">T\u1ea3i l\u1ea1i</button></div>';
+      }
+    }
+
+    window.onerror = function (msg) {
+      if (doneFlag) return;
+      doneFlag = true;
+      if (waitTimer) clearTimeout(waitTimer);
+      showError(msg || "L\u1ed7i script");
+    };
+
+    var zaloEl = document.getElementById("zaloLink");
+    if (zaloEl) zaloEl.href = "https://zalo.me/" + ZALO_PHONE.replace(/\D/g, "");
 
     function fmtPrice(val) {
       var n = Number(String(val || 0).replace(/[^\d.-]/g, ""));
@@ -392,15 +385,10 @@
       };
     }
 
-    function parseGvizText(txt) {
-      var start = txt.indexOf("{");
-      var end = txt.lastIndexOf("}");
-      if (start === -1 || end === -1) throw new Error("D\u1eef li\u1ec7u GViz kh\u00f4ng h\u1ee3p l\u1ec7.");
-      var data = JSON.parse(txt.slice(start, end + 1));
-      if (data.status === "error") {
-        throw new Error((data.errors && data.errors[0] && (data.errors[0].detailed_message || data.errors[0].message)) || "L\u1ed7i Sheet");
+    function parseGvizData(data) {
+      if (!data || data.status === "error") {
+        throw new Error((data && data.errors && data.errors[0] && (data.errors[0].detailed_message || data.errors[0].message)) || "L\u1ed7i truy v\u1ea5n Sheet");
       }
-
       var table = data.table || {};
       var rawCols = table.cols || [];
       var rows = table.rows || [];
@@ -409,56 +397,56 @@
 
       for (i = 0; i < rawCols.length; i++) {
         var lbl = String((rawCols[i] && rawCols[i].label) || "").trim().toLowerCase();
-        if (lbl) {
-          cols.push(lbl);
-        } else {
+        if (lbl) cols.push(lbl);
+        else {
           var v0 = rows[0] && rows[0].c && rows[0].c[i] ? rows[0].c[i].v : "";
           cols.push(v0 ? String(v0).trim().toLowerCase() : "col_" + i);
         }
       }
 
-      var hasHeaderLabels = false;
+      var hasLabels = false;
       for (i = 0; i < rawCols.length; i++) {
         if (String((rawCols[i] && rawCols[i].label) || "").trim() !== "") {
-          hasHeaderLabels = true;
+          hasLabels = true;
           break;
         }
       }
 
-      var startRow = hasHeaderLabels ? 0 : 1;
-      var parsed = [];
-      var rIdx;
-      for (rIdx = startRow; rIdx < rows.length; rIdx++) {
-        var rCells = (rows[rIdx] && rows[rIdx].c) || [];
+      var start = hasLabels ? 0 : 1;
+      var out = [];
+      var r;
+      for (r = start; r < rows.length; r++) {
+        var cells = (rows[r] && rows[r].c) || [];
         var o = {};
-        var cIdx;
-        for (cIdx = 0; cIdx < rCells.length; cIdx++) {
-          var cell = rCells[cIdx];
-          var key = cols[cIdx] || ("col_" + cIdx);
-          o[key] = cell && cell.v !== null && cell.v !== undefined ? String(cell.v).trim() : "";
+        var c;
+        for (c = 0; c < cells.length; c++) {
+          var cell = cells[c];
+          o[cols[c] || ("col_" + c)] = cell && cell.v !== null && cell.v !== undefined ? String(cell.v).trim() : "";
         }
-        var item = makeItem(o);
-        if (item) parsed.push(item);
+        var it = makeItem(o);
+        if (it) out.push(it);
       }
-      return parsed;
+      return out;
+    }
+
+    function parseGvizText(txt) {
+      var s = txt.indexOf("{");
+      var e = txt.lastIndexOf("}");
+      if (s === -1 || e === -1) throw new Error("D\u1eef li\u1ec7u tr\u1ea3 v\u1ec1 kh\u00f4ng h\u1ee3p l\u1ec7");
+      return parseGvizData(JSON.parse(txt.slice(s, e + 1)));
     }
 
     function splitCsv(line) {
-      var out = [];
-      var cur = "";
-      var q = false;
-      var i;
+      var out = [], cur = "", q = false, i;
       for (i = 0; i < line.length; i++) {
         var ch = line[i];
         if (ch === '"') {
           if (q && line[i + 1] === '"') { cur += '"'; i++; }
-          else { q = !q; }
+          else q = !q;
         } else if (ch === "," && !q) {
           out.push(cur.trim());
           cur = "";
-        } else {
-          cur += ch;
-        }
+        } else cur += ch;
       }
       out.push(cur.trim());
       return out;
@@ -467,39 +455,25 @@
     function parseCsvText(csv) {
       var lines = csv.split(/\r?\n/).filter(Boolean);
       if (lines.length < 2) return [];
-      var headers = splitCsv(lines[0]).map(function (h) {
-        return h.replace(/^\uFEFF/, "").toLowerCase();
-      });
-      var items = [];
-      var r;
+      var headers = splitCsv(lines[0]).map(function (h) { return h.replace(/^\uFEFF/, "").toLowerCase(); });
+      var out = [], r;
       for (r = 1; r < lines.length; r++) {
-        var cells = splitCsv(lines[r]);
-        var o = {};
-        var c;
-        for (c = 0; c < headers.length; c++) {
-          o[headers[c]] = cells[c] || "";
-        }
+        var cells = splitCsv(lines[r]), o = {}, c;
+        for (c = 0; c < headers.length; c++) o[headers[c]] = cells[c] || "";
         var it = makeItem(o);
-        if (it) items.push(it);
+        if (it) out.push(it);
       }
-      return items;
+      return out;
     }
 
     function fillCategories(items) {
       var sel = document.getElementById("categorySelect");
       var prev = sel.value;
-      var seen = {};
-      var cats = [];
-      var i;
-
+      var seen = {}, cats = [], i;
       for (i = 0; i < items.length; i++) {
         var cat = items[i].phanloai || "Kh\u00e1c";
-        if (!seen[cat]) {
-          seen[cat] = true;
-          cats.push(cat);
-        }
+        if (!seen[cat]) { seen[cat] = true; cats.push(cat); }
       }
-
       sel.innerHTML = '<option value="__ALL__">T\u1ea5t c\u1ea3 danh m\u1ee5c</option>';
       for (i = 0; i < cats.length; i++) {
         var op = document.createElement("option");
@@ -518,8 +492,7 @@
       var kw = String(document.getElementById("searchInput").value || "").trim().toLowerCase();
       var catSel = document.getElementById("categorySelect").value;
       var box = document.getElementById("catalogContainer");
-      var list = [];
-      var i;
+      var list = [], i;
 
       for (i = 0; i < allProducts.length; i++) {
         var it = allProducts[i];
@@ -534,14 +507,10 @@
         return;
       }
 
-      var groupNames = [];
-      var groups = {};
+      var groupNames = [], groups = {};
       for (i = 0; i < list.length; i++) {
         var g = list[i].phanloai || "Kh\u00e1c";
-        if (!groups[g]) {
-          groups[g] = [];
-          groupNames.push(g);
-        }
+        if (!groups[g]) { groups[g] = []; groupNames.push(g); }
         groups[g].push(list[i]);
       }
 
@@ -596,4 +565,114 @@
                   esc(it.tensp) +
                 "</h3>" +
                 '<div class="title-meta">' +
-                  linkBtn
+                  linkBtn +
+                  (it.masp ? '<span class="code-chip">' + esc(it.masp) + "</span>" : "") +
+                "</div>" +
+              "</div>" +
+              (tags.length ? '<div class="line-tags">' + tags.join("") + "</div>" : "") +
+              '<div class="line-price">' + fmtPrice(it.giaban) + "</div>";
+
+            grid.appendChild(card);
+          }
+
+          sec.appendChild(hdr);
+          sec.appendChild(grid);
+          box.appendChild(sec);
+        })(groupNames[gIdx]);
+      }
+    }
+
+    function applyLoadedItems(items) {
+      if (doneFlag) return;
+      doneFlag = true;
+      if (waitTimer) clearTimeout(waitTimer);
+      allProducts = items;
+      fillCategories(allProducts);
+      render();
+    }
+
+    function sheetCallback(data) {
+      try {
+        applyLoadedItems(parseGvizData(data));
+      } catch (e) {
+        if (!doneFlag) {
+          doneFlag = true;
+          if (waitTimer) clearTimeout(waitTimer);
+          showError(e && e.message ? e.message : "L\u1ed7i d\u1eef li\u1ec7u Sheet");
+        }
+      }
+    }
+
+    function loadCatalog() {
+      var box = document.getElementById("catalogContainer");
+      if (box) box.innerHTML = '<div class="state-box">&#272;ang t\u1ea3i danh s\u00e1ch s\u1ea3n ph\u1ea9m...</div>';
+
+      doneFlag = false;
+      if (waitTimer) clearTimeout(waitTimer);
+
+      var stamp = "&_t=" + new Date().getTime();
+      var base = "https://docs.google.com/spreadsheets/d/" + encodeURIComponent(SHEET_ID);
+      var gvizUrl = base + "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
+      var csvUrl = base + "/export?format=csv&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
+
+      waitTimer = setTimeout(function () {
+        if (doneFlag) return;
+        var old = document.getElementById("sheetJsonpTag");
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+        var sc = document.createElement("script");
+        sc.id = "sheetJsonpTag";
+        sc.src = base + "/gviz/tq?tqx=responseHandler:sheetCallback&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
+        sc.onerror = function () {
+          if (!doneFlag) {
+            doneFlag = true;
+            showError("H\u1ebft th\u1eddi gian ch\u1edd ph\u1ea3n h\u1ed3i t\u1eeb Google Sheets.");
+          }
+        };
+        document.body.appendChild(sc);
+
+        setTimeout(function () {
+          if (!doneFlag) {
+            doneFlag = true;
+            showError("Kh\u00f4ng nh\u1eadn \u0111\u01b0\u1ee3c d\u1eef li\u1ec7u t\u1eeb Google Sheets.");
+          }
+        }, 4000);
+      }, 3500);
+
+      if (typeof fetch === "function") {
+        fetch(gvizUrl, { cache: "no-store" })
+          .then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.text();
+          })
+          .then(function (txt) {
+            applyLoadedItems(parseGvizText(txt));
+          })
+          .catch(function () {
+            fetch(csvUrl, { cache: "no-store" })
+              .then(function (r2) {
+                if (!r2.ok) throw new Error("CSV HTTP " + r2.status);
+                return r2.text();
+              })
+              .then(function (csvTxt) {
+                if (/<!doctype html>|<html/i.test(csvTxt)) {
+                  throw new Error("Sheet ch\u01b0a b\u1eadt chia s\u1ebb c\u00f4ng khai.");
+                }
+                applyLoadedItems(parseCsvText(csvTxt));
+              })
+              .catch(function (e2) {
+                if (!doneFlag) {
+                  doneFlag = true;
+                  if (waitTimer) clearTimeout(waitTimer);
+                  showError(e2 && e2.message ? e2.message : "L\u1ed7i k\u1ebft n\u1ed1i");
+                }
+              });
+          });
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("categorySelect").addEventListener("change", render);
+    loadCatalog();
+  </script>
+</body>
+</html>
