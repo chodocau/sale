@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chợ Đồ Câu - Cũ & Mới</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #1f2937; }
+    header { background: #0f766e; color: white; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+    .controls { max-width: 1000px; margin: 16px auto; padding: 0 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .controls input, .controls select { padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; background: white; }
+    .controls input { flex: 1; min-width: 200px; }
+    .grid { max-width: 1000px; margin: 0 auto 40px; padding: 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; flex-direction: column; }
+    .card img { width: 100%; height: 220px; object-fit: cover; background: #e5e7eb; }
+    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+    .brand { font-size: 12px; color: #0f766e; font-weight: 700; text-transform: uppercase; }
+    .title { font-size: 16px; font-weight: 700; margin: 4px 0 8px; line-height: 1.3; }
+    .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+    .tag { background: #fef3c7; color: #92400e; font-size: 12px; padding: 3px 8px; border-radius: 6px; font-weight: 500; }
+    .tag-bh { background: #e0f2fe; color: #075985; }
+    .price { font-size: 18px; font-weight: 800; color: #dc2626; margin-top: auto; padding-top: 8px; }
+    .btn-zalo { display: block; text-align: center; background: #0068ff; color: white; text-decoration: none; padding: 10px; border-radius: 8px; font-weight: 600; margin-top: 10px; }
+    .btn-zalo:hover { background: #0054cc; }
+    .loading { text-align: center; padding: 40px; color: #6b7280; grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎣 CHỢ ĐỒ CÂU CŨ & MỚI</h1>
+  <p>Hàng tuyển chọn - Kiểm tra kỹ từng lóng trước khi giao</p>
+</header>
+
+<div class="controls">
+  <input type="text" id="searchInput" placeholder="Tìm tên cần, máy câu, hãng..." oninput="renderProducts()">
+  <select id="categoryFilter" onchange="renderProducts()">
+    <option value="">Tất cả loại hàng</option>
+  </select>
+</div>
+
+<div class="grid" id="productGrid">
+  <div class="loading">Đang tải danh sách đồ câu...</div>
+</div>
+
+<script>
+  const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQWYPgU0khg40I1xfCL3iYIbwg-ENMMf4P9SankUlyZNtZc7Sp6bt6BGreCZgaQXlEIgqsEoeTZRJCn/pub?gid=83891862&single=true&output=csv";
+  
+  // ====== THAY SỐ ZALO CỦA BẠN VÀO DÒNG DƯỚI ĐÂY ======
+  const ZALO_PHONE = "0911610001"; 
+  // ====================================================
+
+  let allProducts = [];
+
+  Papa.parse(CSV_URL, {
+    download: true,
+    header: true,
+    skipEmptyLines: true,
+    complete: function(results) {
+      allProducts = results.data.filter(item => item.tensp && item.tensp.trim() !== "");
+      populateCategories();
+      renderProducts();
+    },
+    error: function() {
+      document.getElementById("productGrid").innerHTML = '<div class="loading">Chưa có sản phẩm nào sẵn sàng bán hoặc lỗi kết nối dữ liệu.</div>';
+    }
+  });
+
+  function populateCategories() {
+    const select = document.getElementById("categoryFilter");
+    const categories = [...new Set(allProducts.map(p => p.phanloai).filter(Boolean))];
+    categories.forEach(cat => {
+      const opt = document.createElement("option");
+      opt.value = cat;
+      opt.textContent = cat;
+      select.appendChild(opt);
+    });
+  }
+
+  function formatPrice(val) {
+    if (!val) return "Liên hệ";
+    const num = Number(val.toString().replace(/[^0-9]/g, ""));
+    return num ? num.toLocaleString("vi-VN") + " đ" : val;
+  }
+
+  function renderProducts() {
+    const keyword = document.getElementById("searchInput").value.toLowerCase();
+    const cat = document.getElementById("categoryFilter").value;
+    const grid = document.getElementById("productGrid");
+
+    const filtered = allProducts.filter(p => {
+      const matchText = (p.tensp + " " + p.nhanhieu + " " + p.chatluong).toLowerCase().includes(keyword);
+      const matchCat = !cat || p.phanloai === cat;
+      return matchText && matchCat;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div class="loading">Không tìm thấy món đồ nào phù hợp.</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(p => {
+      const tagsHtml = (p.chatluong || "").split(",").filter(t => t.trim()).map(t => `<span class="tag">${t.trim()}</span>`).join("");
+      const bhHtml = p.baohanh ? `<span class="tag tag-bh">BH: ${p.baohanh}</span>` : "";
+      const imgUrl = p.anhsp && p.anhsp.startsWith("http") ? p.anhsp : "https://placehold.co/400x300?text=Do+Cau";
+      const zaloMsg = encodeURIComponent(`Chào shop, mình quan tâm món: ${p.tensp} (${formatPrice(p.giaban)})`);
+
+      return `
+        <div class="card">
+          <img src="${imgUrl}" alt="${p.tensp}" loading="lazy">
+          <div class="card-body">
+            <div class="brand">${p.nhanhieu || p.phanloai || "Đồ câu"}</div>
+            <div class="title">${p.tensp}</div>
+            <div class="tags">${tagsHtml}${bhHtml}</div>
+            <div class="price">${formatPrice(p.giaban)}</div>
+            <a class="btn-zalo" href="https://zalo.me/${ZALO_PHONE}?text=${zaloMsg}" target="_blank">💬 Chat Zalo chốt đơn</a>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+</script>
+
+</body>
+</html>
