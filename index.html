@@ -6,48 +6,54 @@
   <title>chodocau</title>
   <style>
     :root {
-      --bg-deep: #061523;
-      --bg-mid: #0b2b45;
-      --accent: #4fd1c5;
-      --gold: #e6c875;
-      --glass: rgba(255, 255, 255, 0.1);
-      --glass-strong: rgba(255, 255, 255, 0.16);
-      --glass-border: rgba(255, 255, 255, 0.22);
-      --glass-shine: rgba(255, 255, 255, 0.38);
-      --text: #f3f8fc;
-      --muted: rgba(243, 248, 252, 0.72);
-      --price: #ff9e80;
+      --royal-bg: #071b2b;
+      --royal-bg-2: #0a283d;
+      --royal-teal: #0e474e;
+      --royal-sapphire: #113a63;
+      --royal-accent: #5eead4;
+      --royal-gold: #e8cb7d;
+
+      --panel-bg: rgba(12, 37, 56, 0.78);
+      --panel-hover: rgba(17, 48, 72, 0.9);
+      --row-divider: rgba(255, 255, 255, 0.09);
+      --border-soft: rgba(255, 255, 255, 0.14);
+      --border-bright: rgba(255, 255, 255, 0.26);
+
+      --text-primary: #f5f9fc;
+      --text-secondary: rgba(245, 249, 252, 0.68);
+      --price-text: #ff9e80;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-primary);
       background:
-        radial-gradient(circle at 15% 10%, rgba(16, 94, 118, 0.75), transparent 45%),
-        radial-gradient(circle at 85% 18%, rgba(12, 72, 82, 0.72), transparent 45%),
-        radial-gradient(circle at 50% 90%, rgba(22, 54, 98, 0.75), transparent 55%),
-        linear-gradient(155deg, var(--bg-deep), var(--bg-mid) 52%, var(--bg-deep));
+        radial-gradient(circle at 12% 8%, rgba(18, 108, 122, 0.45), transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(24, 72, 128, 0.42), transparent 44%),
+        linear-gradient(160deg, var(--royal-bg), var(--royal-bg-2) 55%, var(--royal-bg));
       line-height: 1.45;
     }
 
+    /* Thanh trên cùng phong cách app gọn gàng, kính mờ xanh hoàng gia */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
       padding: 14px 20px;
-      background: rgba(8, 25, 42, 0.65);
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
-      border-bottom: 1px solid var(--glass-border);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+      background: rgba(7, 27, 43, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-soft);
     }
 
     .topbar-inner {
-      max-width: 1140px;
+      max-width: 1080px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -57,41 +63,40 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 1.22rem;
+      font-size: 1.24rem;
       font-weight: 700;
-      color: #fff;
+      letter-spacing: -0.2px;
+      color: #ffffff;
     }
 
     .brand p {
       margin: 2px 0 0;
-      font-size: 0.85rem;
-      color: var(--gold);
+      font-size: 0.84rem;
+      color: var(--royal-gold);
       font-weight: 500;
     }
 
-    .zalo-btn {
+    .zalo-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 8px 14px;
       border-radius: 999px;
       text-decoration: none;
-      color: #fff;
-      font-weight: 700;
+      color: #ffffff;
       font-size: 0.86rem;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
-      border: 1px solid var(--glass-shine);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 6px 18px rgba(0, 0, 0, 0.25);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border-bright);
       white-space: nowrap;
+      transition: background 0.15s ease;
     }
 
-    .zalo-btn:hover {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.14));
+    .zalo-pill:hover {
+      background: rgba(255, 255, 255, 0.18);
     }
 
-    .zalo-icon {
+    .zalo-mark {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -99,217 +104,218 @@
       height: 22px;
       border-radius: 7px;
       background: linear-gradient(145deg, #3b8bff, #0055e5);
-      color: #fff;
+      color: #ffffff;
       font-size: 0.74rem;
       font-weight: 800;
     }
 
     .container {
-      max-width: 1140px;
+      max-width: 1080px;
       margin: 0 auto;
       padding: 20px 16px 48px;
     }
 
-    .toolbar {
+    /* Thanh tìm kiếm & lọc kiểu control bar gọn */
+    .filter-bar {
       display: grid;
-      grid-template-columns: 1fr 230px;
-      gap: 12px;
-      margin-bottom: 22px;
+      grid-template-columns: 1fr 220px;
+      gap: 10px;
+      margin-bottom: 24px;
     }
 
-    .search-input,
-    .category-select {
+    .search-box,
+    .select-box {
       width: 100%;
-      padding: 11px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--glass-border);
-      background: var(--glass);
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
-      color: var(--text);
-      font-size: 0.94rem;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--panel-bg);
+      color: var(--text-primary);
+      font-size: 0.92rem;
       outline: none;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 20px rgba(0, 0, 0, 0.2);
+      transition: border-color 0.15s ease;
     }
 
-    .search-input::placeholder { color: var(--muted); }
-    .search-input:focus,
-    .category-select:focus {
-      border-color: var(--accent);
-      background: var(--glass-strong);
+    .search-box::placeholder {
+      color: var(--text-secondary);
     }
 
-    .category-select option {
-      background: #092238;
-      color: #f3f8fc;
+    .search-box:focus,
+    .select-box:focus {
+      border-color: var(--royal-accent);
     }
 
-    .category-section { margin-bottom: 24px; }
+    .select-box option {
+      background: #092438;
+      color: #f5f9fc;
+    }
 
-    .category-header {
+    /* Nhóm danh mục theo phanloai */
+    .section-group {
+      margin-bottom: 24px;
+    }
+
+    .section-heading-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 11px 16px;
-      margin-bottom: 12px;
-      border-radius: 16px;
-      background: linear-gradient(120deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
-      backdrop-filter: blur(18px) saturate(155%);
-      -webkit-backdrop-filter: blur(18px) saturate(155%);
-      border: 1px solid var(--glass-border);
-      border-left: 4px solid var(--gold);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 22px rgba(0, 0, 0, 0.22);
+      margin-bottom: 10px;
+      padding: 0 2px;
       cursor: pointer;
       user-select: none;
     }
 
-    .category-title {
+    .section-heading-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-heading {
       margin: 0;
       font-size: 1rem;
       font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      letter-spacing: -0.1px;
+      color: #ffffff;
     }
 
-    .category-count {
-      background: rgba(79, 209, 197, 0.18);
-      border: 1px solid rgba(79, 209, 197, 0.42);
-      color: var(--accent);
-      font-size: 0.78rem;
+    .section-badge {
+      font-size: 0.76rem;
       font-weight: 700;
-      padding: 2px 9px;
+      color: var(--royal-accent);
+      background: rgba(94, 234, 212, 0.12);
+      border: 1px solid rgba(94, 234, 212, 0.28);
+      padding: 1px 8px;
       border-radius: 999px;
     }
 
-    .toggle-hint { font-size: 0.8rem; color: var(--muted); }
-
-    .product-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 14px;
+    .section-toggle {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
     }
 
-    .product-grid.collapsed { display: none; }
+    /* Khối danh sách / thẻ gọn sạch kiểu iOS utility */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 12px;
+    }
 
-    .card {
-      border-radius: 18px;
-      padding: 15px 16px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
-      backdrop-filter: blur(18px) saturate(155%);
-      -webkit-backdrop-filter: blur(18px) saturate(155%);
-      border: 1px solid var(--glass-border);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 10px 24px rgba(0, 0, 0, 0.25);
+    .items-grid.collapsed {
+      display: none;
+    }
+
+    .item-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
-      transition: transform 0.18s ease, border-color 0.18s ease;
+      gap: 10px;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: var(--glass-shine);
+    .item-card:hover {
+      background: var(--panel-hover);
+      border-color: var(--border-bright);
     }
 
-    .card-top {
+    .item-meta-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--accent);
     }
 
-    .card-top-right {
+    .brand-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--royal-accent);
+    }
+
+    .meta-actions {
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
 
-    .masp-tag {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: var(--text);
-      padding: 2px 7px;
-      border-radius: 7px;
+    .code-chip {
       font-size: 0.72rem;
       font-weight: 600;
-      text-transform: none;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 2px 7px;
+      border-radius: 6px;
     }
 
-    .img-link-btn {
+    .photo-icon-link {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: rgba(79, 209, 197, 0.18);
-      border: 1px solid rgba(79, 209, 197, 0.45);
-      color: #fff;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
       text-decoration: none;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
+      color: #ffffff;
+      background: rgba(94, 234, 212, 0.15);
+      border: 1px solid rgba(94, 234, 212, 0.34);
     }
 
-    .img-link-btn:hover { background: rgba(79, 209, 197, 0.32); }
-
-    .product-name {
-      margin: 6px 0 0;
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: #fff;
+    .photo-icon-link:hover {
+      background: rgba(94, 234, 212, 0.26);
     }
 
-    .tags {
+    .item-title {
+      margin: 5px 0 0;
+      font-size: 1rem;
+      font-weight: 650;
+      color: #ffffff;
+    }
+
+    .tag-row {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 10px;
+      margin-top: 9px;
     }
 
-    .tag {
+    .clean-tag {
       font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(230, 200, 117, 0.16);
-      border: 1px solid rgba(230, 200, 117, 0.34);
-      color: var(--gold);
-      font-weight: 500;
     }
 
-    .tag.warranty {
-      background: rgba(79, 209, 197, 0.14);
-      border: 1px solid rgba(79, 209, 197, 0.32);
-      color: #9ef0e8;
+    .clean-tag.gold {
+      color: var(--royal-gold);
+      background: rgba(232, 203, 125, 0.12);
+      border-color: rgba(232, 203, 125, 0.28);
     }
 
-    .tag.status {
-      background: rgba(129, 199, 132, 0.16);
-      border: 1px solid rgba(129, 199, 132, 0.35);
-      color: #c8e6c9;
-    }
-
-    .price {
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: var(--price);
+    .item-price {
       padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid var(--row-divider);
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--price-text);
     }
 
-    .empty-state {
+    .state-box {
       text-align: center;
-      padding: 36px 18px;
-      color: var(--muted);
-      background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      padding: 34px 18px;
       border-radius: 16px;
-      border: 1px solid var(--glass-border);
+      background: var(--panel-bg);
+      border: 1px solid var(--border-soft);
+      color: var(--text-secondary);
       word-break: break-word;
     }
 
@@ -317,19 +323,34 @@
       margin-top: 12px;
       padding: 8px 14px;
       border-radius: 10px;
-      border: 1px solid var(--glass-shine);
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
+      border: 1px solid var(--border-bright);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
       font-weight: 600;
       cursor: pointer;
     }
 
     @media (max-width: 640px) {
-      .toolbar { grid-template-columns: 1fr; }
-      .brand h1 { font-size: 1.06rem; }
-      .brand p { font-size: 0.78rem; }
-      .zalo-label { display: none; }
-      .zalo-btn { padding: 8px; border-radius: 12px; }
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .brand h1 {
+        font-size: 1.08rem;
+      }
+
+      .brand p {
+        font-size: 0.78rem;
+      }
+
+      .zalo-label {
+        display: none;
+      }
+
+      .zalo-pill {
+        padding: 8px;
+        border-radius: 11px;
+      }
     }
   </style>
 </head>
@@ -340,23 +361,23 @@
         <h1>&#127907; chodocau</h1>
         <p>&#273;&#7891; c&#361;, ch&#7845;t l&#432;&#7907;ng m&#7899;i</p>
       </div>
-      <a id="zaloLink" class="zalo-btn" href="https://zalo.me/0911610001" target="_blank" rel="noopener noreferrer" title="Li&#234;n h&#7879; Zalo 0911610001">
-        <span class="zalo-icon">Z</span>
+      <a id="zaloLink" class="zalo-pill" href="https://zalo.me/0911610001" target="_blank" rel="noopener noreferrer" title="Li&#234;n h&#7879; Zalo 0911610001">
+        <span class="zalo-mark">Z</span>
         <span class="zalo-label">Zalo</span>
       </a>
     </div>
   </header>
 
   <main class="container">
-    <div class="toolbar">
-      <input id="searchInput" class="search-input" type="search" placeholder="T&#236;m t&#234;n c&#7847;n, m&#225;y c&#226;u, h&#227;ng, m&#227; SP..." autocomplete="off" />
-      <select id="categorySelect" class="category-select">
+    <div class="filter-bar">
+      <input id="searchInput" class="search-box" type="search" placeholder="T&#236;m t&#234;n c&#7847;n, m&#225;y c&#226;u, h&#227;ng, m&#227; SP..." autocomplete="off" />
+      <select id="categorySelect" class="select-box">
         <option value="__ALL__">T&#7845;t c&#7843; danh m&#7909;c</option>
       </select>
     </div>
 
     <div id="catalogContainer">
-      <div class="empty-state">&#272;ang t&#7843;i danh s&#225;ch s&#7843;n ph&#7849;m...</div>
+      <div class="state-box">&#272;ang t&#7843;i danh s&#225;ch s&#7843;n ph&#7849;m...</div>
     </div>
   </main>
 
@@ -368,7 +389,7 @@
     window.addEventListener("error", function (ev) {
       const box = document.getElementById("catalogContainer");
       if (box) {
-        box.innerHTML = '<div class="empty-state">L&#7895;i script: ' + esc(ev.message || "Kh&#244;ng r&#245;") + "</div>";
+        box.innerHTML = '<div class="state-box">L&#7895;i script: ' + esc(ev.message || "Kh&#244;ng r&#245;") + "</div>";
       }
     });
 
@@ -498,7 +519,7 @@
       });
 
       if (!list.length) {
-        box.innerHTML = '<div class="empty-state">Ch\u01b0a c\u00f3 s\u1ea3n ph\u1ea9m ph\u00f9 h\u1ee3p.</div>';
+        box.innerHTML = '<div class="state-box">Ch\u01b0a c\u00f3 s\u1ea3n ph\u1ea9m ph\u00f9 h\u1ee3p.</div>';
         return;
       }
 
@@ -512,17 +533,20 @@
       box.innerHTML = "";
       groups.forEach((items, catName) => {
         const sec = document.createElement("section");
-        sec.className = "category-section";
+        sec.className = "section-group";
         const isClosed = collapsed.has(catName);
 
         const hdr = document.createElement("div");
-        hdr.className = "category-header";
+        hdr.className = "section-heading-row";
         hdr.innerHTML =
-          '<h2 class="category-title"><span>' + esc(catName) + '</span><span class="category-count">' + items.length + '</span></h2>' +
-          '<span class="toggle-hint">' + (isClosed ? "M\u1edf \u25bc" : "Thu g\u1ecdn \u25b2") + "</span>";
+          '<div class="section-heading-left">' +
+            '<h2 class="section-heading">' + esc(catName) + "</h2>" +
+            '<span class="section-badge">' + items.length + "</span>" +
+          "</div>" +
+          '<span class="section-toggle">' + (isClosed ? "M\u1edf \u25bc" : "Thu g\u1ecdn \u25b2") + "</span>";
 
         const grid = document.createElement("div");
-        grid.className = "product-grid" + (isClosed ? " collapsed" : "");
+        grid.className = "items-grid" + (isClosed ? " collapsed" : "");
 
         hdr.addEventListener("click", function () {
           if (collapsed.has(catName)) collapsed.delete(catName);
@@ -532,33 +556,33 @@
 
         items.forEach(it => {
           const card = document.createElement("article");
-          card.className = "card";
+          card.className = "item-card";
 
           const imgUrl = cleanUrl(it.anhsp);
           const linkBtn = imgUrl
-            ? '<a class="img-link-btn" href="' + esc(imgUrl) + '" target="_blank" rel="noopener noreferrer" title="Xem link \u1ea3nh">&#128279;</a>'
+            ? '<a class="photo-icon-link" href="' + esc(imgUrl) + '" target="_blank" rel="noopener noreferrer" title="Xem link \u1ea3nh">&#128279;</a>'
             : "";
 
           const tags = [];
-          if (it.chatluong) tags.push('<span class="tag">' + esc(it.chatluong) + "</span>");
-          if (it.baohanh) tags.push('<span class="tag warranty">BH: ' + esc(it.baohanh) + "</span>");
+          if (it.chatluong) tags.push('<span class="clean-tag gold">' + esc(it.chatluong) + "</span>");
+          if (it.baohanh) tags.push('<span class="clean-tag">' + esc(it.baohanh) + "</span>");
           if (it.tinhtrang && it.tinhtrang.toLowerCase() !== "s\u1eb5n s\u00e0ng b\u00e1n") {
-            tags.push('<span class="tag status">' + esc(it.tinhtrang) + "</span>");
+            tags.push('<span class="clean-tag">' + esc(it.tinhtrang) + "</span>");
           }
 
           card.innerHTML =
             "<div>" +
-              '<div class="card-top">' +
-                "<span>" + esc(it.nhanhieu || catName) + "</span>" +
-                '<div class="card-top-right">' +
+              '<div class="item-meta-top">' +
+                '<span class="brand-label">' + esc(it.nhanhieu || catName) + "</span>" +
+                '<div class="meta-actions">' +
                   linkBtn +
-                  (it.masp ? '<span class="masp-tag">' + esc(it.masp) + "</span>" : "") +
+                  (it.masp ? '<span class="code-chip">' + esc(it.masp) + "</span>" : "") +
                 "</div>" +
               "</div>" +
-              '<h3 class="product-name">' + esc(it.tensp) + "</h3>" +
-              (tags.length ? '<div class="tags">' + tags.join("") + "</div>" : "") +
+              '<h3 class="item-title">' + esc(it.tensp) + "</h3>" +
+              (tags.length ? '<div class="tag-row">' + tags.join("") + "</div>" : "") +
             "</div>" +
-            '<div class="price">' + fmtPrice(it.giaban) + "</div>";
+            '<div class="item-price">' + fmtPrice(it.giaban) + "</div>";
 
           grid.appendChild(card);
         });
@@ -578,42 +602,3 @@
     }
 
     async function init() {
-      const box = document.getElementById("catalogContainer");
-      box.innerHTML = '<div class="empty-state">&#272;ang t\u1ea3i danh s\u00e1ch s\u1ea3n ph\u1ea9m...</div>';
-
-      const stamp = "&_t=" + Date.now();
-      const gvizUrl = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
-      const csvUrl = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/export?format=csv&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
-
-      try {
-        const r = await fetchWithTimeout(gvizUrl, 4500);
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        allProducts = parseGviz(await r.text());
-        fillCategories(allProducts);
-        render();
-      } catch (e1) {
-        try {
-          const r2 = await fetchWithTimeout(csvUrl, 4500);
-          if (!r2.ok) throw new Error("CSV HTTP " + r2.status);
-          const csvTxt = await r2.text();
-          if (/<!doctype html>|<html/i.test(csvTxt)) {
-            throw new Error("Sheet ch\u01b0a m\u1edf chia s\u1ebb c\u00f4ng khai.");
-          }
-          allProducts = parseCsv(csvTxt);
-          fillCategories(allProducts);
-          render();
-        } catch (e2) {
-          box.innerHTML =
-            '<div class="empty-state">Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c d\u1eef li\u1ec7u: ' +
-            esc(e2.message || e1.message || "H\u1ebft th\u1eddi gian ch\u1edd") +
-            '<br><button class="retry-btn" onclick="init()">T\u1ea3i l\u1ea1i</button></div>';
-        }
-      }
-    }
-
-    document.getElementById("searchInput").addEventListener("input", render);
-    document.getElementById("categorySelect").addEventListener("change", render);
-    init();
-  </script>
-</body>
-</html>
