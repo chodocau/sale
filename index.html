@@ -2,51 +2,49 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>chodocau</title>
   <style>
     :root {
-      --royal-bg: #071b2b;
-      --royal-bg-2: #0a283d;
-      --royal-accent: #5eead4;
-      --royal-gold: #e8cb7d;
+      --lime-top: #eef5ea;
+      --lime-mid: #d7e8cf;
+      --lime-base: #9ec494;
+      --lime-deep: #4e8349;
+      --lime-dark: #285227;
 
-      --panel-bg: rgba(12, 37, 56, 0.78);
-      --panel-hover: rgba(17, 48, 72, 0.9);
-      --row-divider: rgba(255, 255, 255, 0.09);
-      --border-soft: rgba(255, 255, 255, 0.14);
-      --border-bright: rgba(255, 255, 255, 0.26);
+      --surface: rgba(255, 255, 255, 0.78);
+      --surface-hover: rgba(255, 255, 255, 0.94);
+      --border: rgba(40, 82, 39, 0.16);
+      --border-strong: rgba(40, 82, 39, 0.3);
 
-      --text-primary: #f5f9fc;
-      --text-secondary: rgba(245, 249, 252, 0.68);
-      --price-text: #ff9e80;
+      --text: #182918;
+      --muted: #4b634a;
+      --price: #c62828;
     }
 
     * {
       box-sizing: border-box;
+      touch-action: manipulation;
     }
 
     body {
       margin: 0;
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color: var(--text-primary);
-      background:
-        radial-gradient(circle at 12% 8%, rgba(18, 108, 122, 0.45), transparent 42%),
-        radial-gradient(circle at 88% 14%, rgba(24, 72, 128, 0.42), transparent 44%),
-        linear-gradient(160deg, var(--royal-bg), var(--royal-bg-2) 55%, var(--royal-bg));
-      line-height: 1.45;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--lime-top) 0%, var(--lime-mid) 45%, var(--lime-base) 100%);
+      line-height: 1.35;
     }
 
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      padding: 14px 20px;
-      background: rgba(7, 27, 43, 0.82);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 16px;
+      background: linear-gradient(180deg, rgba(238, 245, 234, 0.92), rgba(215, 232, 207, 0.88));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
     }
 
     .topbar-inner {
@@ -55,107 +53,95 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.24rem;
+      font-size: 1.18rem;
       font-weight: 700;
-      letter-spacing: -0.2px;
-      color: #ffffff;
+      color: var(--lime-dark);
     }
 
     .brand p {
       margin: 2px 0 0;
-      font-size: 0.84rem;
-      color: var(--royal-gold);
+      font-size: 0.8rem;
+      color: var(--muted);
       font-weight: 500;
     }
 
     .zalo-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
+      gap: 7px;
+      padding: 7px 12px;
       border-radius: 999px;
       text-decoration: none;
-      color: #ffffff;
-      font-size: 0.86rem;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid var(--border-bright);
+      color: var(--lime-dark);
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--border-strong);
       white-space: nowrap;
-      transition: background 0.15s ease;
-    }
-
-    .zalo-pill:hover {
-      background: rgba(255, 255, 255, 0.18);
     }
 
     .zalo-mark {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 7px;
-      background: linear-gradient(145deg, #3b8bff, #0055e5);
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #0068ff;
       color: #ffffff;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
     }
 
     .container {
       max-width: 1080px;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: 14px 14px 40px;
     }
 
     .filter-bar {
       display: grid;
-      grid-template-columns: 1fr 220px;
-      gap: 10px;
-      margin-bottom: 24px;
+      grid-template-columns: 1fr 200px;
+      gap: 8px;
+      margin-bottom: 16px;
     }
 
     .search-box,
     .select-box {
       width: 100%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border-soft);
-      background: var(--panel-bg);
-      color: var(--text-primary);
-      font-size: 0.92rem;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
       outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .search-box::placeholder {
-      color: var(--text-secondary);
     }
 
     .search-box:focus,
     .select-box:focus {
-      border-color: var(--royal-accent);
-    }
-
-    .select-box option {
-      background: #092438;
-      color: #f5f9fc;
+      border-color: var(--lime-deep);
+      background: var(--surface-hover);
     }
 
     .section-group {
-      margin-bottom: 24px;
+      margin-bottom: 16px;
     }
 
     .section-heading-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
-      padding: 0 2px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--border);
       cursor: pointer;
       user-select: none;
     }
@@ -168,159 +154,137 @@
 
     .section-heading {
       margin: 0;
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 700;
-      letter-spacing: -0.1px;
-      color: #ffffff;
+      color: var(--lime-dark);
     }
 
     .section-badge {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      color: var(--royal-accent);
-      background: rgba(94, 234, 212, 0.12);
-      border: 1px solid rgba(94, 234, 212, 0.28);
+      color: var(--lime-dark);
+      background: rgba(122, 173, 108, 0.28);
       padding: 1px 8px;
       border-radius: 999px;
     }
 
     .section-toggle {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
+      font-size: 0.76rem;
+      color: var(--muted);
     }
 
+    /* Lưới gọn, ít khoảng trống */
     .items-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
     }
 
     .items-grid.collapsed {
       display: none;
     }
 
+    /* Thẻ tối đa 3 dòng gọn gàng */
     .item-card {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      gap: 5px;
     }
 
     .item-card:hover {
-      background: var(--panel-hover);
-      border-color: var(--border-bright);
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
     }
 
-    .item-meta-top {
+    /* Dòng 1: nhanhieu đứng trước tensp + mã/link gọn */
+    .line-title-row {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
-    .brand-label {
-      font-size: 0.74rem;
+    .title-main {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-prefix {
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--royal-accent);
+      color: var(--lime-deep);
+      margin-right: 4px;
     }
 
-    .meta-actions {
+    .title-meta {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
     .code-chip {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
-      color: var(--text-secondary);
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 2px 7px;
-      border-radius: 6px;
+      color: var(--muted);
+      background: rgba(40, 82, 39, 0.08);
+      padding: 1px 6px;
+      border-radius: 5px;
     }
 
     .photo-icon-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
       text-decoration: none;
       font-size: 0.82rem;
-      color: #ffffff;
-      background: rgba(94, 234, 212, 0.15);
-      border: 1px solid rgba(94, 234, 212, 0.34);
+      line-height: 1;
     }
 
-    .photo-icon-link:hover {
-      background: rgba(94, 234, 212, 0.26);
-    }
-
-    .item-title {
-      margin: 5px 0 0;
-      font-size: 1rem;
-      font-weight: 650;
-      color: #ffffff;
-    }
-
-    .tag-row {
+    /* Dòng 2: tag nguyên bản */
+    .line-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 9px;
+      gap: 4px;
     }
 
     .clean-tag {
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 3px 9px;
+      font-size: 0.72rem;
+      color: var(--text);
+      background: rgba(40, 82, 39, 0.09);
+      padding: 2px 7px;
       border-radius: 999px;
     }
 
-    .clean-tag.gold {
-      color: var(--royal-gold);
-      background: rgba(232, 203, 125, 0.12);
-      border-color: rgba(232, 203, 125, 0.28);
-    }
-
-    .item-price {
-      padding-top: 10px;
-      border-top: 1px solid var(--row-divider);
-      font-size: 1.06rem;
-      font-weight: 700;
-      color: var(--price-text);
+    /* Dòng 3: giá */
+    .line-price {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--price);
     }
 
     .state-box {
       text-align: center;
-      padding: 34px 18px;
-      border-radius: 16px;
-      background: var(--panel-bg);
-      border: 1px solid var(--border-soft);
-      color: var(--text-secondary);
+      padding: 28px 16px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
       word-break: break-word;
     }
 
     .retry-btn {
-      margin-top: 12px;
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border-bright);
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-      font-weight: 600;
+      margin-top: 10px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--lime-dark);
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -330,11 +294,7 @@
       }
 
       .brand h1 {
-        font-size: 1.08rem;
-      }
-
-      .brand p {
-        font-size: 0.78rem;
+        font-size: 1.05rem;
       }
 
       .zalo-label {
@@ -342,8 +302,8 @@
       }
 
       .zalo-pill {
-        padding: 8px;
-        border-radius: 11px;
+        padding: 7px;
+        border-radius: 10px;
       }
     }
   </style>
@@ -550,6 +510,10 @@
       sel.value = seen[prev] ? prev : "__ALL__";
     }
 
+    function sortByName(a, b) {
+      return String(a.tensp || "").localeCompare(String(b.tensp || ""), "vi", { sensitivity: "base" });
+    }
+
     function render() {
       var kw = String(document.getElementById("searchInput").value || "").trim().toLowerCase();
       var catSel = document.getElementById("categorySelect").value;
@@ -585,7 +549,7 @@
       var gIdx;
       for (gIdx = 0; gIdx < groupNames.length; gIdx++) {
         (function (catName) {
-          var items = groups[catName];
+          var items = groups[catName].slice().sort(sortByName);
           var sec = document.createElement("section");
           sec.className = "section-group";
           var isClosed = !!collapsed[catName];
@@ -619,80 +583,17 @@
               : "";
 
             var tags = [];
-            if (it.chatluong) tags.push('<span class="clean-tag gold">' + esc(it.chatluong) + "</span>");
+            if (it.chatluong) tags.push('<span class="clean-tag">' + esc(it.chatluong) + "</span>");
             if (it.baohanh) tags.push('<span class="clean-tag">' + esc(it.baohanh) + "</span>");
             if (it.tinhtrang && it.tinhtrang.toLowerCase() !== "s\u1eb5n s\u00e0ng b\u00e1n") {
               tags.push('<span class="clean-tag">' + esc(it.tinhtrang) + "</span>");
             }
 
             card.innerHTML =
-              "<div>" +
-                '<div class="item-meta-top">' +
-                  '<span class="brand-label">' + esc(it.nhanhieu || catName) + "</span>" +
-                  '<div class="meta-actions">' +
-                    linkBtn +
-                    (it.masp ? '<span class="code-chip">' + esc(it.masp) + "</span>" : "") +
-                  "</div>" +
-                "</div>" +
-                '<h3 class="item-title">' + esc(it.tensp) + "</h3>" +
-                (tags.length ? '<div class="tag-row">' + tags.join("") + "</div>" : "") +
-              "</div>" +
-              '<div class="item-price">' + fmtPrice(it.giaban) + "</div>";
-
-            grid.appendChild(card);
-          }
-
-          sec.appendChild(hdr);
-          sec.appendChild(grid);
-          box.appendChild(sec);
-        })(groupNames[gIdx]);
-      }
-    }
-
-    function loadProducts() {
-      var box = document.getElementById("catalogContainer");
-      box.innerHTML = '<div class="state-box">&#272;ang t\u1ea3i danh s\u00e1ch s\u1ea3n ph\u1ea9m...</div>';
-
-      var stamp = "&_t=" + new Date().getTime();
-      var gvizUrl = "https://docs.google.com/spreadsheets/d/" + encodeURIComponent(SHEET_ID) + "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
-      var csvUrl = "https://docs.google.com/spreadsheets/d/" + encodeURIComponent(SHEET_ID) + "/export?format=csv&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
-
-      fetch(gvizUrl, { cache: "no-store" })
-        .then(function (r) {
-          if (!r.ok) throw new Error("HTTP " + r.status);
-          return r.text();
-        })
-        .then(function (txt) {
-          allProducts = parseGvizText(txt);
-          fillCategories(allProducts);
-          render();
-        })
-        .catch(function (e1) {
-          fetch(csvUrl, { cache: "no-store" })
-            .then(function (r2) {
-              if (!r2.ok) throw new Error("CSV HTTP " + r2.status);
-              return r2.text();
-            })
-            .then(function (csvTxt) {
-              if (/<!doctype html>|<html/i.test(csvTxt)) {
-                throw new Error("Sheet ch\u01b0a b\u1eadt chia s\u1ebb c\u00f4ng khai.");
-              }
-              allProducts = parseCsvText(csvTxt);
-              fillCategories(allProducts);
-              render();
-            })
-            .catch(function (e2) {
-              box.innerHTML =
-                '<div class="state-box">Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c d\u1eef li\u1ec7u: ' +
-                esc((e2 && e2.message) || (e1 && e1.message) || "L\u1ed7i k\u1ebft n\u1ed1i") +
-                '<br><button class="retry-btn" onclick="loadProducts()">T\u1ea3i l\u1ea1i</button></div>';
-            });
-        });
-    }
-
-    document.getElementById("searchInput").addEventListener("input", render);
-    document.getElementById("categorySelect").addEventListener("change", render);
-    loadProducts();
-  </script>
-</body>
-</html>
+              '<div class="line-title-row">' +
+                '<h3 class="title-main">' +
+                  (it.nhanhieu ? '<span class="brand-prefix">' + esc(it.nhanhieu) + "</span>" : "") +
+                  esc(it.tensp) +
+                "</h3>" +
+                '<div class="title-meta">' +
+                  linkBtn
