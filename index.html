@@ -6,17 +6,17 @@
   <title>chodocau — đồ cũ, chất lượng mới</title>
   <style>
     :root {
-      --bg-top: #eef6ea;
+      --bg-top: #eef6eb;
       --bg-mid: #dbead4;
-      --bg-bot: #b8d5ae;
+      --bg-bot: #c3ddb8;
       --card: #f8fbf7;
-      --tag-bg: #e9efe6;
-      --accent: #2f6f34;
-      --accent-dark: #1f4d23;
-      --text: #1c2b1d;
-      --muted: #556856;
+      --tag-bg: #e7ede5;
+      --accent: #2b6e34;
+      --accent-dark: #1d4d24;
+      --text: #182619;
+      --muted: #586a59;
       --price: #c62828;
-      --border: rgba(31, 77, 35, 0.14);
+      --border: rgba(29, 77, 36, 0.12);
     }
 
     * { box-sizing: border-box; }
@@ -24,15 +24,16 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
       color: var(--text);
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
     }
 
     .wrap {
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
-      padding: 14px 14px 72px;
+      padding: 12px 14px 64px;
     }
 
     .header {
@@ -40,93 +41,93 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 4px 2px 14px;
+      padding: 2px 0 12px;
     }
 
     .brand {
       display: flex;
       align-items: flex-start;
-      gap: 8px;
+      gap: 7px;
     }
 
     .brand-icon {
-      width: 24px;
-      height: 24px;
+      width: 21px;
+      height: 21px;
       margin-top: 2px;
-      color: var(--accent-dark);
+      color: var(--accent);
       flex-shrink: 0;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 1.25rem;
-      font-weight: 800;
+      font-size: 1.15rem;
+      font-weight: 700;
       line-height: 1.15;
       color: var(--text);
-      letter-spacing: -0.02em;
     }
 
     .brand-sub {
       margin: 2px 0 0;
-      font-size: 0.92rem;
+      font-size: 0.84rem;
+      font-weight: 400;
       color: var(--muted);
-      font-weight: 500;
     }
 
     .zalo-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
       background: #2f5fa7;
       color: #fff;
-      font-weight: 800;
-      font-size: 0.95rem;
+      font-weight: 700;
+      font-size: 0.9rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       text-decoration: none;
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(31, 77, 35, 0.14);
     }
 
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 18px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .search-input,
     .cat-select {
       width: 100%;
-      height: 44px;
-      padding: 0 14px;
-      border-radius: 12px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.78);
-      font-size: 0.98rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 400;
       color: var(--text);
       outline: none;
     }
 
     .search-input::placeholder {
-      color: #6b7d6c;
+      color: #778778;
     }
 
     .search-input:focus,
     .cat-select:focus {
       background: #ffffff;
-      border-color: var(--accent);
+      border-color: rgba(43, 110, 52, 0.35);
     }
 
     .status-note {
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       color: var(--muted);
-      padding: 0 2px 6px;
+      padding: 0 2px 8px;
     }
 
     .section {
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .section-head {
@@ -134,7 +135,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 4px 2px 10px;
+      padding: 2px 2px 8px;
       cursor: pointer;
       user-select: none;
     }
@@ -142,34 +143,34 @@
     .section-left {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
     }
 
     .section-name {
       margin: 0;
-      font-size: 1.15rem;
-      font-weight: 800;
+      font-size: 1.02rem;
+      font-weight: 700;
       color: var(--text);
     }
 
     .section-count {
-      min-width: 24px;
-      height: 24px;
-      padding: 0 7px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.85);
       border: 1px solid var(--border);
       color: var(--muted);
-      font-size: 0.82rem;
-      font-weight: 700;
+      font-size: 0.76rem;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
 
     .section-toggle {
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 500;
       color: var(--muted);
       white-space: nowrap;
     }
@@ -177,7 +178,7 @@
     .section-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .section-list.collapsed {
@@ -187,9 +188,9 @@
     .item-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 16px;
-      box-shadow: 0 2px 8px rgba(31, 77, 35, 0.05);
+      border-radius: 14px;
+      padding: 13px 15px;
+      box-shadow: 0 1px 4px rgba(29, 77, 36, 0.04);
     }
 
     .item-top {
@@ -201,56 +202,55 @@
 
     .item-title {
       margin: 0;
-      font-size: 1.05rem;
-      font-weight: 800;
-      line-height: 1.32;
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.3;
       color: var(--accent);
     }
 
     .item-code {
       background: var(--tag-bg);
       color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 7px;
-      letter-spacing: 0.03em;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
       flex-shrink: 0;
     }
 
     .item-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 9px;
+      gap: 6px;
+      margin-top: 8px;
     }
 
     .tag {
       background: var(--tag-bg);
-      color: #3c4d3d;
-      font-size: 0.84rem;
-      font-weight: 500;
-      padding: 4px 10px;
-      border-radius: 8px;
+      color: #465747;
+      font-size: 0.76rem;
+      font-weight: 400;
+      padding: 3px 8px;
+      border-radius: 6px;
       line-height: 1.25;
     }
 
     .item-price {
-      margin-top: 11px;
-      font-size: 1.08rem;
-      font-weight: 800;
+      margin-top: 9px;
+      font-size: 0.96rem;
+      font-weight: 700;
       color: var(--price);
-      letter-spacing: -0.01em;
     }
 
     .empty-box {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: 12px;
+      padding: 16px;
       text-align: center;
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.88rem;
     }
   </style>
 </head>
