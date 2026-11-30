@@ -8,7 +8,6 @@
     :root {
       --bg-deep: #061523;
       --bg-mid: #0b2b45;
-      --bg-teal: #0b3d3e;
       --accent: #4fd1c5;
       --gold: #e6c875;
       --glass: rgba(255, 255, 255, 0.1);
@@ -314,6 +313,17 @@
       word-break: break-word;
     }
 
+    .retry-btn {
+      margin-top: 12px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-shine);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     @media (max-width: 640px) {
       .toolbar { grid-template-columns: 1fr; }
       .brand h1 { font-size: 1.06rem; }
@@ -505,4 +515,105 @@
         sec.className = "category-section";
         const isClosed = collapsed.has(catName);
 
-        const hdr = document.
+        const hdr = document.createElement("div");
+        hdr.className = "category-header";
+        hdr.innerHTML =
+          '<h2 class="category-title"><span>' + esc(catName) + '</span><span class="category-count">' + items.length + '</span></h2>' +
+          '<span class="toggle-hint">' + (isClosed ? "M\u1edf \u25bc" : "Thu g\u1ecdn \u25b2") + "</span>";
+
+        const grid = document.createElement("div");
+        grid.className = "product-grid" + (isClosed ? " collapsed" : "");
+
+        hdr.addEventListener("click", function () {
+          if (collapsed.has(catName)) collapsed.delete(catName);
+          else collapsed.add(catName);
+          render();
+        });
+
+        items.forEach(it => {
+          const card = document.createElement("article");
+          card.className = "card";
+
+          const imgUrl = cleanUrl(it.anhsp);
+          const linkBtn = imgUrl
+            ? '<a class="img-link-btn" href="' + esc(imgUrl) + '" target="_blank" rel="noopener noreferrer" title="Xem link \u1ea3nh">&#128279;</a>'
+            : "";
+
+          const tags = [];
+          if (it.chatluong) tags.push('<span class="tag">' + esc(it.chatluong) + "</span>");
+          if (it.baohanh) tags.push('<span class="tag warranty">BH: ' + esc(it.baohanh) + "</span>");
+          if (it.tinhtrang && it.tinhtrang.toLowerCase() !== "s\u1eb5n s\u00e0ng b\u00e1n") {
+            tags.push('<span class="tag status">' + esc(it.tinhtrang) + "</span>");
+          }
+
+          card.innerHTML =
+            "<div>" +
+              '<div class="card-top">' +
+                "<span>" + esc(it.nhanhieu || catName) + "</span>" +
+                '<div class="card-top-right">' +
+                  linkBtn +
+                  (it.masp ? '<span class="masp-tag">' + esc(it.masp) + "</span>" : "") +
+                "</div>" +
+              "</div>" +
+              '<h3 class="product-name">' + esc(it.tensp) + "</h3>" +
+              (tags.length ? '<div class="tags">' + tags.join("") + "</div>" : "") +
+            "</div>" +
+            '<div class="price">' + fmtPrice(it.giaban) + "</div>";
+
+          grid.appendChild(card);
+        });
+
+        sec.appendChild(hdr);
+        sec.appendChild(grid);
+        box.appendChild(sec);
+      });
+    }
+
+    function fetchWithTimeout(url, ms) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(function () { ctrl.abort(); }, ms || 4500);
+      return fetch(url, { cache: "no-store", signal: ctrl.signal }).finally(function () {
+        clearTimeout(timer);
+      });
+    }
+
+    async function init() {
+      const box = document.getElementById("catalogContainer");
+      box.innerHTML = '<div class="empty-state">&#272;ang t\u1ea3i danh s\u00e1ch s\u1ea3n ph\u1ea9m...</div>';
+
+      const stamp = "&_t=" + Date.now();
+      const gvizUrl = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
+      const csvUrl = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/export?format=csv&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
+
+      try {
+        const r = await fetchWithTimeout(gvizUrl, 4500);
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        allProducts = parseGviz(await r.text());
+        fillCategories(allProducts);
+        render();
+      } catch (e1) {
+        try {
+          const r2 = await fetchWithTimeout(csvUrl, 4500);
+          if (!r2.ok) throw new Error("CSV HTTP " + r2.status);
+          const csvTxt = await r2.text();
+          if (/<!doctype html>|<html/i.test(csvTxt)) {
+            throw new Error("Sheet ch\u01b0a m\u1edf chia s\u1ebb c\u00f4ng khai.");
+          }
+          allProducts = parseCsv(csvTxt);
+          fillCategories(allProducts);
+          render();
+        } catch (e2) {
+          box.innerHTML =
+            '<div class="empty-state">Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c d\u1eef li\u1ec7u: ' +
+            esc(e2.message || e1.message || "H\u1ebft th\u1eddi gian ch\u1edd") +
+            '<br><button class="retry-btn" onclick="init()">T\u1ea3i l\u1ea1i</button></div>';
+        }
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("categorySelect").addEventListener("change", render);
+    init();
+  </script>
+</body>
+</html>
