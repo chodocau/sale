@@ -203,19 +203,11 @@
       font-weight: 700;
     }
 
-    .table-wrap {
-      overflow-x: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
+    .price-txt { color: var(--price); font-weight: 700; white-space: nowrap; }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: rgba(158, 196, 148, 0.35); color: var(--lime-dark); white-space: nowrap; }
-    .price-txt { color: var(--price); font-weight: 700; white-space: nowrap; }
-    .debt-badge { color: var(--price); font-weight: 700; }
-    .paid-badge { color: var(--ok); font-weight: 700; }
 
     .invoice-box {
       background: #fff;
@@ -342,26 +334,6 @@
     </div>
 
     <div id="invoiceView"></div>
-
-    <div class="card no-print" style="margin-top:12px">
-      <h2 class="card-title">Hóa đơn gần đây</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Số HĐ</th>
-              <th>Ngày</th>
-              <th>Sản phẩm &amp; Quà tặng</th>
-              <th>Khách mua</th>
-              <th>Thanh toán</th>
-              <th>Trạng thái</th>
-              <th>Xem</th>
-            </tr>
-          </thead>
-          <tbody id="ordersBody"></tbody>
-        </table>
-      </div>
-    </div>
   </main>
 
   <script>
@@ -552,8 +524,7 @@
     function applyPayload(json) {
       if (!json || !json.ok || !json.data) throw new Error((json && json.error) || "Phản hồi không hợp lệ");
       db = json.data;
-      if (!selectedInvoice && db.orders.length) selectedInvoice = db.orders[0];
-      document.getElementById("statusText").textContent = `Đã kết nối Sheet • ${db.stock.length} SP • ${db.orders.length} HĐ`;
+      document.getElementById("statusText").textContent = `Đã kết nối Sheet • ${db.stock.length} SP`;
       renderAll();
     }
 
@@ -629,7 +600,7 @@
         if (!json.ok) throw new Error(json.error || "Lỗi xuất hóa đơn");
         if (json.data) {
           db = json.data;
-          if (db.orders.length) selectedInvoice = db.orders[0];
+          if (db.orders && db.orders.length) selectedInvoice = db.orders[0];
         }
         invoiceCart = [];
         document.getElementById("ord_khach").value = "";
@@ -650,30 +621,8 @@
     function renderAll() {
       const custList = (db.validationLists && db.validationLists.khachmua) || [];
       document.getElementById("dl_khachmua").innerHTML = custList.map(v => `<option value="${esc(v)}"></option>`).join("");
-
       renderProductPickers();
       renderCart();
-
-      document.getElementById("ordersBody").innerHTML = (db.orders || []).slice(0, 20).map((o, idx) => {
-        const isDebt = o.trangthai_tt === "Khách nợ" && Number(o.giaban || 0) > Number(o.datra || 0);
-        return `
-          <tr>
-            <td><b>${esc(o.sohd)}</b></td>
-            <td>${esc(o.ngay)}</td>
-            <td>${esc(o.tensp)}</td>
-            <td>${esc(o.khachhang)}${o.sdt ? ` (${esc(o.sdt)})` : ""}</td>
-            <td class="price-txt">${fmtVnd(o.giaban)}</td>
-            <td>${isDebt ? `<span class="debt-badge">Nợ ${fmtVnd(Number(o.giaban || 0) - Number(o.datra || 0))}</span>` : `<span class="paid-badge">Đã TT</span>`}</td>
-            <td><button class="btn" onclick="selectInvoiceByIdx(${idx})">Xem</button></td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="7">Chưa có hóa đơn</td></tr>`;
-
-      renderInvoice();
-    }
-
-    function selectInvoiceByIdx(i) {
-      selectedInvoice = db.orders[i] || null;
       renderInvoice();
     }
 
