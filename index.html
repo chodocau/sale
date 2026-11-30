@@ -382,13 +382,11 @@
 
     var allProducts = [];
     var collapsed = {};
-    var loadTimer = null;
-    var loadedDone = false;
 
     window.onerror = function (msg) {
       var box = document.getElementById("catalogContainer");
       if (box) {
-        box.innerHTML = '<div class="state-box">L&#7895;i: ' + esc(msg || "Kh&#244;ng r&#245;") + '<br><button class="retry-btn" onclick="startLoad()">T&#7843;i l&#7841;i</button></div>';
+        box.innerHTML = '<div class="state-box">L&#7895;i: ' + esc(msg || "Kh&#244;ng r&#245;") + '<br><button class="retry-btn" onclick="loadProducts()">T&#7843;i l&#7841;i</button></div>';
       }
     };
 
@@ -434,58 +432,267 @@
       };
     }
 
-    function __onSheetLoaded(data) {
-      if (loadedDone) return;
-      loadedDone = true;
-      if (loadTimer) clearTimeout(loadTimer);
+    function parseGvizText(txt) {
+      var start = txt.indexOf("{");
+      var end = txt.lastIndexOf("}");
+      if (start === -1 || end === -1) throw new Error("D\u1eef li\u1ec7u GViz kh\u00f4ng h\u1ee3p l\u1ec7.");
+      var data = JSON.parse(txt.slice(start, end + 1));
+      if (data.status === "error") {
+        throw new Error((data.errors && data.errors[0] && (data.errors[0].detailed_message || data.errors[0].message)) || "L\u1ed7i Sheet");
+      }
 
+      var table = data.table || {};
+      var rawCols = table.cols || [];
+      var rows = table.rows || [];
+      var cols = [];
+      var i;
+
+      for (i = 0; i < rawCols.length; i++) {
+        var lbl = String((rawCols[i] && rawCols[i].label) || "").trim().toLowerCase();
+        if (lbl) {
+          cols.push(lbl);
+        } else {
+          var v0 = rows[0] && rows[0].c && rows[0].c[i] ? rows[0].c[i].v : "";
+          cols.push(v0 ? String(v0).trim().toLowerCase() : "col_" + i);
+        }
+      }
+
+      var hasHeaderLabels = false;
+      for (i = 0; i < rawCols.length; i++) {
+        if (String((rawCols[i] && rawCols[i].label) || "").trim() !== "") {
+          hasHeaderLabels = true;
+          break;
+        }
+      }
+
+      var startRow = hasHeaderLabels ? 0 : 1;
+      var parsed = [];
+      var rIdx;
+      for (rIdx = startRow; rIdx < rows.length; rIdx++) {
+        var rCells = (rows[rIdx] && rows[rIdx].c) || [];
+        var o = {};
+        var cIdx;
+        for (cIdx = 0; cIdx < rCells.length; cIdx++) {
+          var cell = rCells[cIdx];
+          var key = cols[cIdx] || ("col_" + cIdx);
+          o[key] = cell && cell.v !== null && cell.v !== undefined ? String(cell.v).trim() : "";
+        }
+        var item = makeItem(o);
+        if (item) parsed.push(item);
+      }
+      return parsed;
+    }
+
+    function splitCsv(line) {
+      var out = [];
+      var cur = "";
+      var q = false;
+      var i;
+      for (i = 0; i < line.length; i++) {
+        var ch = line[i];
+        if (ch === '"') {
+          if (q && line[i + 1] === '"') { cur += '"'; i++; }
+          else { q = !q; }
+        } else if (ch === "," && !q) {
+          out.push(cur.trim());
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function parseCsvText(csv) {
+      var lines = csv.split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return [];
+      var headers = splitCsv(lines[0]).map(function (h) {
+        return h.replace(/^\uFEFF/, "").toLowerCase();
+      });
+      var items = [];
+      var r;
+      for (r = 1; r < lines.length; r++) {
+        var cells = splitCsv(lines[r]);
+        var o = {};
+        var c;
+        for (c = 0; c < headers.length; c++) {
+          o[headers[c]] = cells[c] || "";
+        }
+        var it = makeItem(o);
+        if (it) items.push(it);
+      }
+      return items;
+    }
+
+    function fillCategories(items) {
+      var sel = document.getElementById("categorySelect");
+      var prev = sel.value;
+      var seen = {};
+      var cats = [];
+      var i;
+
+      for (i = 0; i < items.length; i++) {
+        var cat = items[i].phanloai || "Kh\u00e1c";
+        if (!seen[cat]) {
+          seen[cat] = true;
+          cats.push(cat);
+        }
+      }
+
+      sel.innerHTML = '<option value="__ALL__">T\u1ea5t c\u1ea3 danh m\u1ee5c</option>';
+      for (i = 0; i < cats.length; i++) {
+        var op = document.createElement("option");
+        op.value = cats[i];
+        op.textContent = cats[i];
+        sel.appendChild(op);
+      }
+      sel.value = seen[prev] ? prev : "__ALL__";
+    }
+
+    function render() {
+      var kw = String(document.getElementById("searchInput").value || "").trim().toLowerCase();
+      var catSel = document.getElementById("categorySelect").value;
       var box = document.getElementById("catalogContainer");
-      try {
-        if (!data || data.status === "error") {
-          var errMsg = (data && data.errors && data.errors[0] && (data.errors[0].detailed_message || data.errors[0].message)) || "Kh\u00f4ng \u0111\u1ecdc \u0111\u01b0\u1ee3c d\u1eef li\u1ec7u Sheet (ki\u1ec3m tra quy\u1ec1n chia s\u1ebb c\u00f4ng khai ho\u1eb7c t\u00ean tab 'khohang').";
-          box.innerHTML = '<div class="state-box">' + esc(errMsg) + '<br><button class="retry-btn" onclick="startLoad()">T\u1ea3i l\u1ea1i</button></div>';
-          return;
+      var list = [];
+      var i;
+
+      for (i = 0; i < allProducts.length; i++) {
+        var it = allProducts[i];
+        var okCat = catSel === "__ALL__" || it.phanloai === catSel;
+        var hay = (it.phanloai + " " + it.nhanhieu + " " + it.masp + " " + it.tensp + " " + it.chatluong + " " + it.baohanh).toLowerCase();
+        var okKw = !kw || hay.indexOf(kw) !== -1;
+        if (okCat && okKw) list.push(it);
+      }
+
+      if (!list.length) {
+        box.innerHTML = '<div class="state-box">Ch\u01b0a c\u00f3 s\u1ea3n ph\u1ea9m ph\u00f9 h\u1ee3p.</div>';
+        return;
+      }
+
+      var groupNames = [];
+      var groups = {};
+      for (i = 0; i < list.length; i++) {
+        var g = list[i].phanloai || "Kh\u00e1c";
+        if (!groups[g]) {
+          groups[g] = [];
+          groupNames.push(g);
         }
+        groups[g].push(list[i]);
+      }
 
-        var table = data.table || {};
-        var rawCols = table.cols || [];
-        var rows = table.rows || [];
-        var cols = [];
-        var i;
+      box.innerHTML = "";
+      var gIdx;
+      for (gIdx = 0; gIdx < groupNames.length; gIdx++) {
+        (function (catName) {
+          var items = groups[catName];
+          var sec = document.createElement("section");
+          sec.className = "section-group";
+          var isClosed = !!collapsed[catName];
 
-        for (i = 0; i < rawCols.length; i++) {
-          var lbl = String((rawCols[i] && rawCols[i].label) || "").trim().toLowerCase();
-          if (lbl) {
-            cols.push(lbl);
-          } else {
-            var v0 = rows[0] && rows[0].c && rows[0].c[i] ? rows[0].c[i].v : "";
-            cols.push(v0 ? String(v0).trim().toLowerCase() : "col_" + i);
+          var hdr = document.createElement("div");
+          hdr.className = "section-heading-row";
+          hdr.innerHTML =
+            '<div class="section-heading-left">' +
+              '<h2 class="section-heading">' + esc(catName) + "</h2>" +
+              '<span class="section-badge">' + items.length + "</span>" +
+            "</div>" +
+            '<span class="section-toggle">' + (isClosed ? "M\u1edf \u25bc" : "Thu g\u1ecdn \u25b2") + "</span>";
+
+          var grid = document.createElement("div");
+          grid.className = "items-grid" + (isClosed ? " collapsed" : "");
+
+          hdr.onclick = function () {
+            collapsed[catName] = !collapsed[catName];
+            render();
+          };
+
+          var j;
+          for (j = 0; j < items.length; j++) {
+            var it = items[j];
+            var card = document.createElement("article");
+            card.className = "item-card";
+
+            var imgUrl = cleanUrl(it.anhsp);
+            var linkBtn = imgUrl
+              ? '<a class="photo-icon-link" href="' + esc(imgUrl) + '" target="_blank" rel="noopener noreferrer" title="Xem link \u1ea3nh">&#128279;</a>'
+              : "";
+
+            var tags = [];
+            if (it.chatluong) tags.push('<span class="clean-tag gold">' + esc(it.chatluong) + "</span>");
+            if (it.baohanh) tags.push('<span class="clean-tag">' + esc(it.baohanh) + "</span>");
+            if (it.tinhtrang && it.tinhtrang.toLowerCase() !== "s\u1eb5n s\u00e0ng b\u00e1n") {
+              tags.push('<span class="clean-tag">' + esc(it.tinhtrang) + "</span>");
+            }
+
+            card.innerHTML =
+              "<div>" +
+                '<div class="item-meta-top">' +
+                  '<span class="brand-label">' + esc(it.nhanhieu || catName) + "</span>" +
+                  '<div class="meta-actions">' +
+                    linkBtn +
+                    (it.masp ? '<span class="code-chip">' + esc(it.masp) + "</span>" : "") +
+                  "</div>" +
+                "</div>" +
+                '<h3 class="item-title">' + esc(it.tensp) + "</h3>" +
+                (tags.length ? '<div class="tag-row">' + tags.join("") + "</div>" : "") +
+              "</div>" +
+              '<div class="item-price">' + fmtPrice(it.giaban) + "</div>";
+
+            grid.appendChild(card);
           }
-        }
 
-        var hasHeaderLabels = false;
-        for (i = 0; i < rawCols.length; i++) {
-          if (String((rawCols[i] && rawCols[i].label) || "").trim() !== "") {
-            hasHeaderLabels = true;
-            break;
-          }
-        }
+          sec.appendChild(hdr);
+          sec.appendChild(grid);
+          box.appendChild(sec);
+        })(groupNames[gIdx]);
+      }
+    }
 
-        var startRow = hasHeaderLabels ? 0 : 1;
-        var parsed = [];
-        var rIdx;
-        for (rIdx = startRow; rIdx < rows.length; rIdx++) {
-          var rCells = (rows[rIdx] && rows[rIdx].c) || [];
-          var o = {};
-          var cIdx;
-          for (cIdx = 0; cIdx < rCells.length; cIdx++) {
-            var cell = rCells[cIdx];
-            var key = cols[cIdx] || ("col_" + cIdx);
-            o[key] = cell && cell.v !== null && cell.v !== undefined ? String(cell.v).trim() : "";
-          }
-          var item = makeItem(o);
-          if (item) parsed.push(item);
-        }
+    function loadProducts() {
+      var box = document.getElementById("catalogContainer");
+      box.innerHTML = '<div class="state-box">&#272;ang t\u1ea3i danh s\u00e1ch s\u1ea3n ph\u1ea9m...</div>';
 
-        allProducts = parsed;
-        fillCategories(allProducts);
+      var stamp = "&_t=" + new Date().getTime();
+      var gvizUrl = "https://docs.google.com/spreadsheets/d/" + encodeURIComponent(SHEET_ID) + "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
+      var csvUrl = "https://docs.google.com/spreadsheets/d/" + encodeURIComponent(SHEET_ID) + "/export?format=csv&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
+
+      fetch(gvizUrl, { cache: "no-store" })
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.text();
+        })
+        .then(function (txt) {
+          allProducts = parseGvizText(txt);
+          fillCategories(allProducts);
+          render();
+        })
+        .catch(function (e1) {
+          fetch(csvUrl, { cache: "no-store" })
+            .then(function (r2) {
+              if (!r2.ok) throw new Error("CSV HTTP " + r2.status);
+              return r2.text();
+            })
+            .then(function (csvTxt) {
+              if (/<!doctype html>|<html/i.test(csvTxt)) {
+                throw new Error("Sheet ch\u01b0a b\u1eadt chia s\u1ebb c\u00f4ng khai.");
+              }
+              allProducts = parseCsvText(csvTxt);
+              fillCategories(allProducts);
+              render();
+            })
+            .catch(function (e2) {
+              box.innerHTML =
+                '<div class="state-box">Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c d\u1eef li\u1ec7u: ' +
+                esc((e2 && e2.message) || (e1 && e1.message) || "L\u1ed7i k\u1ebft n\u1ed1i") +
+                '<br><button class="retry-btn" onclick="loadProducts()">T\u1ea3i l\u1ea1i</button></div>';
+            });
+        });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("categorySelect").addEventListener("change", render);
+    loadProducts();
+  </script>
+</body>
+</html>
