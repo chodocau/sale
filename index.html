@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>chodocau</title>
   <style>
     :root {
@@ -236,11 +236,38 @@
       border-radius: 5px;
     }
 
-    .photo-icon-link {
-      text-decoration: none;
-      font-size: 0.82rem;
-      line-height: 1;
+    .price-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .photo-btn {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--lime-dark);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
+
+    .photo-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(10, 20, 10, 0.82);
+    }
+    .photo-modal.open { display: flex; }
+    .photo-box { width: 100%; max-width: 560px; color: #fff; text-align: center; }
+    .photo-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; text-align: left; font-weight: 600; font-size: 0.9rem; }
+    .photo-box img { max-width: 100%; max-height: 70vh; border-radius: 12px; touch-action: pinch-zoom; }
+    .photo-modal * { touch-action: pinch-zoom manipulation; }
+    .photo-nav { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 10px; }
+    .photo-nav button, .photo-close { border: 0; border-radius: 999px; background: #fff; color: var(--lime-dark); font-weight: 700; padding: 7px 14px; cursor: pointer; }
+    .photo-box a { color: #d7e8cf; }
 
     .line-tags {
       display: flex;
@@ -318,15 +345,24 @@
     </div>
   </main>
 
+  <div id="photoModal" class="photo-modal" role="dialog" aria-modal="true">
+    <div class="photo-box">
+      <div class="photo-head"><span id="photoTitle"></span><button type="button" class="photo-close" id="photoClose">&#272;&#243;ng &#10005;</button></div>
+      <img id="photoImg" alt="" referrerpolicy="no-referrer" />
+      <p id="photoError" hidden>Kh&#244;ng hi&#7875;n th&#7883; &#273;&#432;&#7907;c &#7843;nh. <a id="photoOpen" target="_blank" rel="noopener noreferrer">M&#7903; link &#7843;nh</a></p>
+      <div class="photo-nav" id="photoNav">
+        <button type="button" id="photoPrev">&#8249;</button><span id="photoCount"></span><button type="button" id="photoNext">&#8250;</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    var SHEET_ID = "1PozRsAAA4MxydtyP8w0j_LNaCSHKoVwvTrgO2wxl6kE";
-    var SHEET_NAME = "khohang";
+    var API_URL = "https://script.google.com/macros/s/AKfycbz2eOPdsKlhBZtrA71wA-heVZDYB_n8LWOkFhZ9Bz5j9GhG59jbqqdRkGqnShzmSUMesw/exec";
+    var CACHE_KEY = "chodocau_catalog_v2";
     var ZALO_PHONE = "0911610001";
 
     var allProducts = [];
     var collapsed = {};
-    var doneFlag = false;
-    var waitTimer = null;
 
     function esc(s) {
       return String(s || "")
@@ -336,22 +372,11 @@
         .replace(/"/g, "&quot;");
     }
 
-    function showError(msg) {
-      var box = document.getElementById("catalogContainer");
-      if (box) {
-        box.innerHTML =
-          '<div class="state-box">Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c danh s\u00e1ch s\u1ea3n ph\u1ea9m.<br>' +
-          '<small>' + esc(msg || "Vui l\u00f2ng th\u1eed l\u1ea1i.") + "</small><br>" +
-          '<button class="retry-btn" onclick="loadCatalog()">T\u1ea3i l\u1ea1i</button></div>';
-      }
+    function showError() {
+      document.getElementById("catalogContainer").innerHTML =
+        '<div class="state-box">Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c danh s\u00e1ch s\u1ea3n ph\u1ea9m.<br>' +
+        '<button class="retry-btn" onclick="loadCatalog()">T\u1ea3i l\u1ea1i</button></div>';
     }
-
-    window.onerror = function (msg) {
-      if (doneFlag) return;
-      doneFlag = true;
-      if (waitTimer) clearTimeout(waitTimer);
-      showError(msg || "L\u1ed7i script");
-    };
 
     var zaloEl = document.getElementById("zaloLink");
     if (zaloEl) zaloEl.href = "https://zalo.me/" + ZALO_PHONE.replace(/\D/g, "");
@@ -361,17 +386,18 @@
       return n ? n.toLocaleString("vi-VN") + " \u0111" : "Li\u00ean h\u1ec7";
     }
 
-    function cleanUrl(u) {
-      var s = String(u || "").trim();
-      return /^https?:\/\//i.test(s) ? s : "";
+    // Nhận link ảnh thường hoặc link chia sẻ Google Drive; nhiều ảnh cách nhau dấu cách/phẩy
+    function photoList(raw) {
+      return String(raw || "").split(/[\s,;]+/).filter(function (u) { return /^https?:\/\//i.test(u); })
+        .map(function (u) {
+          var m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+          return m ? "https://lh3.googleusercontent.com/d/" + m[1] : u;
+        });
     }
 
     function makeItem(obj) {
       var tensp = String(obj.tensp || "").trim();
       if (!tensp) return null;
-      var st = String(obj.tinhtrang || "").trim().toLowerCase();
-      if (st === "\u0111\u00e3 b\u00e1n" || st === "da ban") return null;
-
       return {
         phanloai: String(obj.phanloai || "").trim() || "Kh\u00e1c",
         nhanhieu: String(obj.nhanhieu || "").trim(),
@@ -385,86 +411,49 @@
       };
     }
 
-    function parseGvizData(data) {
-      if (!data || data.status === "error") {
-        throw new Error((data && data.errors && data.errors[0] && (data.errors[0].detailed_message || data.errors[0].message)) || "L\u1ed7i truy v\u1ea5n Sheet");
-      }
-      var table = data.table || {};
-      var rawCols = table.cols || [];
-      var rows = table.rows || [];
-      var cols = [];
-      var i;
+    var photos = [];
+    var photoIndex = 0;
 
-      for (i = 0; i < rawCols.length; i++) {
-        var lbl = String((rawCols[i] && rawCols[i].label) || "").trim().toLowerCase();
-        if (lbl) cols.push(lbl);
-        else {
-          var v0 = rows[0] && rows[0].c && rows[0].c[i] ? rows[0].c[i].v : "";
-          cols.push(v0 ? String(v0).trim().toLowerCase() : "col_" + i);
-        }
-      }
-
-      var hasLabels = false;
-      for (i = 0; i < rawCols.length; i++) {
-        if (String((rawCols[i] && rawCols[i].label) || "").trim() !== "") {
-          hasLabels = true;
-          break;
-        }
-      }
-
-      var start = hasLabels ? 0 : 1;
-      var out = [];
-      var r;
-      for (r = start; r < rows.length; r++) {
-        var cells = (rows[r] && rows[r].c) || [];
-        var o = {};
-        var c;
-        for (c = 0; c < cells.length; c++) {
-          var cell = cells[c];
-          o[cols[c] || ("col_" + c)] = cell && cell.v !== null && cell.v !== undefined ? String(cell.v).trim() : "";
-        }
-        var it = makeItem(o);
-        if (it) out.push(it);
-      }
-      return out;
+    function showPhoto() {
+      var img = document.getElementById("photoImg");
+      document.getElementById("photoError").hidden = true;
+      img.hidden = false;
+      img.src = photos[photoIndex];
+      document.getElementById("photoOpen").href = photos[photoIndex];
+      document.getElementById("photoCount").textContent = (photoIndex + 1) + " / " + photos.length;
+      document.getElementById("photoNav").style.display = photos.length > 1 ? "flex" : "none";
     }
 
-    function parseGvizText(txt) {
-      var s = txt.indexOf("{");
-      var e = txt.lastIndexOf("}");
-      if (s === -1 || e === -1) throw new Error("D\u1eef li\u1ec7u tr\u1ea3 v\u1ec1 kh\u00f4ng h\u1ee3p l\u1ec7");
-      return parseGvizData(JSON.parse(txt.slice(s, e + 1)));
+    function openPhotos(list, title) {
+      photos = list;
+      photoIndex = 0;
+      document.getElementById("photoTitle").textContent = title;
+      document.getElementById("photoModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+      showPhoto();
     }
 
-    function splitCsv(line) {
-      var out = [], cur = "", q = false, i;
-      for (i = 0; i < line.length; i++) {
-        var ch = line[i];
-        if (ch === '"') {
-          if (q && line[i + 1] === '"') { cur += '"'; i++; }
-          else q = !q;
-        } else if (ch === "," && !q) {
-          out.push(cur.trim());
-          cur = "";
-        } else cur += ch;
-      }
-      out.push(cur.trim());
-      return out;
+    function closePhotos() {
+      document.getElementById("photoModal").classList.remove("open");
+      document.body.style.overflow = "";
+      document.getElementById("photoImg").removeAttribute("src");
     }
 
-    function parseCsvText(csv) {
-      var lines = csv.split(/\r?\n/).filter(Boolean);
-      if (lines.length < 2) return [];
-      var headers = splitCsv(lines[0]).map(function (h) { return h.replace(/^\uFEFF/, "").toLowerCase(); });
-      var out = [], r;
-      for (r = 1; r < lines.length; r++) {
-        var cells = splitCsv(lines[r]), o = {}, c;
-        for (c = 0; c < headers.length; c++) o[headers[c]] = cells[c] || "";
-        var it = makeItem(o);
-        if (it) out.push(it);
-      }
-      return out;
+    function stepPhoto(d) {
+      photoIndex = (photoIndex + d + photos.length) % photos.length;
+      showPhoto();
     }
+
+    document.getElementById("photoClose").onclick = closePhotos;
+    document.getElementById("photoPrev").onclick = function () { stepPhoto(-1); };
+    document.getElementById("photoNext").onclick = function () { stepPhoto(1); };
+    document.getElementById("photoModal").onclick = function (e) { if (e.target === this) closePhotos(); };
+    document.getElementById("photoImg").onerror = function () {
+      if (!this.getAttribute("src")) return;
+      this.hidden = true;
+      document.getElementById("photoError").hidden = false;
+    };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePhotos(); });
 
     function fillCategories(items) {
       var sel = document.getElementById("categorySelect");
@@ -546,11 +535,6 @@
             var card = document.createElement("article");
             card.className = "item-card";
 
-            var imgUrl = cleanUrl(it.anhsp);
-            var linkBtn = imgUrl
-              ? '<a class="photo-icon-link" href="' + esc(imgUrl) + '" target="_blank" rel="noopener noreferrer" title="Xem link \u1ea3nh">&#128279;</a>'
-              : "";
-
             var tags = [];
             if (it.chatluong) tags.push('<span class="clean-tag">' + esc(it.chatluong) + "</span>");
             if (it.baohanh) tags.push('<span class="clean-tag">' + esc(it.baohanh) + "</span>");
@@ -565,12 +549,21 @@
                   esc(it.tensp) +
                 "</h3>" +
                 '<div class="title-meta">' +
-                  linkBtn +
                   (it.masp ? '<span class="code-chip">' + esc(it.masp) + "</span>" : "") +
                 "</div>" +
               "</div>" +
               (tags.length ? '<div class="line-tags">' + tags.join("") + "</div>" : "") +
-              '<div class="line-price">' + fmtPrice(it.giaban) + "</div>";
+              '<div class="price-row"><span class="line-price">' + fmtPrice(it.giaban) + "</span></div>";
+
+            var pics = photoList(it.anhsp);
+            if (pics.length) {
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "photo-btn";
+              btn.textContent = "\ud83d\udcf7 Xem \u1ea3nh";
+              btn.onclick = openPhotos.bind(null, pics, (it.nhanhieu ? it.nhanhieu + " " : "") + it.tensp);
+              card.querySelector(".price-row").appendChild(btn);
+            }
 
             grid.appendChild(card);
           }
@@ -582,92 +575,48 @@
       }
     }
 
-    function applyLoadedItems(items) {
-      if (doneFlag) return;
-      doneFlag = true;
-      if (waitTimer) clearTimeout(waitTimer);
-      allProducts = items;
+    var requestSeq = 0;
+
+    function applyItems(list) {
+      allProducts = list.map(makeItem).filter(Boolean);
       fillCategories(allProducts);
       render();
     }
 
-    function sheetCallback(data) {
-      try {
-        applyLoadedItems(parseGvizData(data));
-      } catch (e) {
-        if (!doneFlag) {
-          doneFlag = true;
-          if (waitTimer) clearTimeout(waitTimer);
-          showError(e && e.message ? e.message : "L\u1ed7i d\u1eef li\u1ec7u Sheet");
-        }
-      }
-    }
-
     function loadCatalog() {
-      var box = document.getElementById("catalogContainer");
-      if (box) box.innerHTML = '<div class="state-box">&#272;ang t\u1ea3i danh s\u00e1ch s\u1ea3n ph\u1ea9m...</div>';
-
-      doneFlag = false;
-      if (waitTimer) clearTimeout(waitTimer);
-
-      var stamp = "&_t=" + new Date().getTime();
-      var base = "https://docs.google.com/spreadsheets/d/" + encodeURIComponent(SHEET_ID);
-      var gvizUrl = base + "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
-      var csvUrl = base + "/export?format=csv&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
-
-      waitTimer = setTimeout(function () {
-        if (doneFlag) return;
-        var old = document.getElementById("sheetJsonpTag");
-        if (old && old.parentNode) old.parentNode.removeChild(old);
-        var sc = document.createElement("script");
-        sc.id = "sheetJsonpTag";
-        sc.src = base + "/gviz/tq?tqx=responseHandler:sheetCallback&sheet=" + encodeURIComponent(SHEET_NAME) + stamp;
-        sc.onerror = function () {
-          if (!doneFlag) {
-            doneFlag = true;
-            showError("H\u1ebft th\u1eddi gian ch\u1edd ph\u1ea3n h\u1ed3i t\u1eeb Google Sheets.");
-          }
-        };
-        document.body.appendChild(sc);
-
-        setTimeout(function () {
-          if (!doneFlag) {
-            doneFlag = true;
-            showError("Kh\u00f4ng nh\u1eadn \u0111\u01b0\u1ee3c d\u1eef li\u1ec7u t\u1eeb Google Sheets.");
-          }
-        }, 4000);
-      }, 3500);
-
-      if (typeof fetch === "function") {
-        fetch(gvizUrl, { cache: "no-store" })
-          .then(function (r) {
-            if (!r.ok) throw new Error("HTTP " + r.status);
-            return r.text();
-          })
-          .then(function (txt) {
-            applyLoadedItems(parseGvizText(txt));
-          })
-          .catch(function () {
-            fetch(csvUrl, { cache: "no-store" })
-              .then(function (r2) {
-                if (!r2.ok) throw new Error("CSV HTTP " + r2.status);
-                return r2.text();
-              })
-              .then(function (csvTxt) {
-                if (/<!doctype html>|<html/i.test(csvTxt)) {
-                  throw new Error("Sheet ch\u01b0a b\u1eadt chia s\u1ebb c\u00f4ng khai.");
-                }
-                applyLoadedItems(parseCsvText(csvTxt));
-              })
-              .catch(function (e2) {
-                if (!doneFlag) {
-                  doneFlag = true;
-                  if (waitTimer) clearTimeout(waitTimer);
-                  showError(e2 && e2.message ? e2.message : "L\u1ed7i k\u1ebft n\u1ed1i");
-                }
-              });
-          });
+      var hasCache = false;
+      try {
+        var saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+        if (saved && saved.length) { applyItems(saved); hasCache = true; }
+      } catch (e) {}
+      if (!hasCache) {
+        document.getElementById("catalogContainer").innerHTML =
+          '<div class="state-box">&#272;ang t&#7843;i danh s&#225;ch s&#7843;n ph&#7849;m...</div>';
       }
+
+      var cbName = "__cdc_" + Date.now() + "_" + (++requestSeq);
+      var script = document.createElement("script");
+      var timer = setTimeout(fail, 20000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        window[cbName] = function () {};
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+      function fail() {
+        cleanup();
+        if (!hasCache) showError();
+      }
+
+      window[cbName] = function (res) {
+        if (!res || !res.ok || !Array.isArray(res.items)) return fail();
+        cleanup();
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(res.items)); } catch (e) {}
+        applyItems(res.items);
+      };
+      script.onerror = fail;
+      script.src = API_URL + "?callback=" + cbName;
+      document.body.appendChild(script);
     }
 
     document.getElementById("searchInput").addEventListener("input", render);
