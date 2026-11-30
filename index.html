@@ -3,21 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>chodocau — Danh mục đồ câu</title>
+  <title>chodocau — đồ cũ, chất lượng mới</title>
   <style>
     :root {
-      --lime-top: #eef5ea;
-      --lime-mid: #d7e8cf;
-      --lime-base: #9ec494;
-      --lime-deep: #4e8349;
-      --lime-dark: #285227;
-      --surface: rgba(255, 255, 255, 0.94);
-      --border: rgba(40, 82, 39, 0.18);
-      --border-strong: rgba(40, 82, 39, 0.34);
-      --text: #182918;
-      --muted: #4b634a;
+      --bg-top: #eef6ea;
+      --bg-mid: #dbead4;
+      --bg-bot: #b8d5ae;
+      --card: #f8fbf7;
+      --tag-bg: #e9efe6;
+      --accent: #2f6f34;
+      --accent-dark: #1f4d23;
+      --text: #1c2b1d;
+      --muted: #556856;
       --price: #c62828;
-      --ok: #1b5e20;
+      --border: rgba(31, 77, 35, 0.14);
     }
 
     * { box-sizing: border-box; }
@@ -27,303 +26,268 @@
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: var(--text);
-      background: linear-gradient(180deg, var(--lime-top) 0%, var(--lime-mid) 45%, var(--lime-base) 100%);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
     }
 
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      padding: 10px 14px;
-      background: rgba(238, 245, 234, 0.96);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .topbar-inner {
-      max-width: 1180px;
+    .wrap {
+      max-width: 720px;
       margin: 0 auto;
+      padding: 14px 14px 72px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      margin-top: 2px;
+      color: var(--accent-dark);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .zalo-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #2f5fa7;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(31, 77, 35, 0.14);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search-input,
+    .cat-select {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.78);
+      font-size: 0.98rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: #6b7d6c;
+    }
+
+    .search-input:focus,
+    .cat-select:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .status-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 0 2px 6px;
+    }
+
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .brand h1 { margin: 0; font-size: 1.1rem; color: var(--lime-dark); }
-    .brand p { margin: 2px 0 0; font-size: 0.76rem; color: var(--muted); }
-
-    .zalo-badge {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--lime-dark);
-      background: #fff;
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 8px;
-    }
-
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 12px 14px 48px;
-    }
-
-    .filter-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 14px;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .filter-bar input, .filter-bar select, .btn-compact {
-      height: 34px;
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background: #fff;
-      font-size: 0.83rem;
-      color: var(--text);
-    }
-
-    .filter-bar input {
-      flex: 1;
-      min-width: 210px;
-    }
-
-    .btn-compact {
-      cursor: pointer;
-      font-weight: 700;
-      color: var(--lime-dark);
-      background: #f2f8ef;
-    }
-
-    .btn-compact.active {
-      background: var(--lime-dark);
-      color: #fff;
-      border-color: var(--lime-dark);
-    }
-
-    .section-block {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 14px;
-      overflow: hidden;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 13px;
-      background: rgba(158, 196, 148, 0.24);
-      border-bottom: 1px solid var(--border);
+      padding: 4px 2px 10px;
       cursor: pointer;
       user-select: none;
     }
 
-    .section-title {
-      margin: 0;
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--lime-dark);
+    .section-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
 
-    .count-pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      background: #fff;
-      color: var(--lime-dark);
-      border: 1px solid var(--border);
-      padding: 1px 7px;
+    .section-name {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-count {
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
       border-radius: 999px;
-    }
-
-    .toggle-hint {
-      font-size: 0.75rem;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
       color: var(--muted);
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .section-body.collapsed {
+    .section-toggle {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .section-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-list.collapsed {
       display: none;
     }
 
-    .grid {
-      padding: 10px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(31, 77, 35, 0.05);
+    }
+
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
       gap: 10px;
     }
 
-    .prod-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+    .item-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.32;
+      color: var(--accent);
     }
 
-    .prod-thumb {
-      width: 100%;
-      height: 128px;
-      background: rgba(158, 196, 148, 0.18);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+    .item-code {
+      background: var(--tag-bg);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 7px;
+      letter-spacing: 0.03em;
       flex-shrink: 0;
     }
 
-    .prod-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .no-img {
-      font-size: 0.75rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .prod-body {
-      padding: 8px 10px;
+    .item-tags {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 9px;
     }
 
-    .prod-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 0.7rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .prod-title {
-      margin: 0;
-      font-size: 0.88rem;
-      color: var(--text);
-      line-height: 1.3;
-    }
-
-    .prod-desc {
-      font-size: 0.73rem;
-      color: var(--muted);
-      line-height: 1.3;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .prod-footer {
-      margin-top: auto;
-      padding-top: 6px;
-      border-top: 1px dashed var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .price {
-      color: var(--price);
-      font-weight: 800;
-      font-size: 0.9rem;
-    }
-
-    .stock-badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--ok);
-      background: #e8f5e9;
-      padding: 2px 6px;
-      border-radius: 999px;
-    }
-
-    body.compact-mode .grid {
-      grid-template-columns: 1fr;
-      gap: 6px;
-    }
-
-    body.compact-mode .prod-card {
-      flex-direction: row;
-      align-items: center;
-      padding: 6px 10px;
-      gap: 10px;
-    }
-
-    body.compact-mode .prod-thumb {
-      width: 54px;
-      height: 54px;
+    .tag {
+      background: var(--tag-bg);
+      color: #3c4d3d;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 4px 10px;
       border-radius: 8px;
+      line-height: 1.25;
     }
 
-    body.compact-mode .prod-body {
-      padding: 0;
-      gap: 2px;
+    .item-price {
+      margin-top: 11px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--price);
+      letter-spacing: -0.01em;
     }
 
-    body.compact-mode .prod-desc {
-      -webkit-line-clamp: 1;
-    }
-
-    body.compact-mode .prod-footer {
-      margin-top: 0;
-      padding-top: 0;
-      border-top: none;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 3px;
+    .empty-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
+  <div class="wrap">
+    <header class="header">
       <div class="brand">
-        <h1>chodocau — Danh mục sản phẩm</h1>
-        <p id="statusText">Đang tải danh sách sản phẩm...</p>
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 3L7 14" />
+          <path d="M15 3h3v3" />
+          <path d="M7 14c-1.8 1.8-2.2 4.5-1 6.2 1.2 1.7 3.9 2.1 5.7.3 1.5-1.5 1.7-3.8.5-5.5" />
+          <circle cx="18" cy="15" r="1.5" />
+          <path d="M18 16.5V19a2 2 0 0 1-4 0" />
+        </svg>
+        <div>
+          <h1 class="brand-title">chodocau</h1>
+          <p class="brand-sub">đồ cũ, chất lượng mới</p>
+        </div>
       </div>
-      <div class="zalo-badge">Zalo: 0911610001</div>
-    </div>
-  </header>
+      <a class="zalo-btn" href="https://zalo.me/0911610001" target="_blank" rel="noopener" title="Liên hệ Zalo 0911610001">Z</a>
+    </header>
 
-  <main class="container">
-    <div class="filter-bar">
-      <input id="searchInput" type="search" placeholder="Tìm theo tên, mã SP, hãng, độ mới..." oninput="renderCatalog()" />
-      <select id="categoryFilter" onchange="renderCatalog()">
-        <option value="">Tất cả phân loại</option>
+    <div class="controls">
+      <input id="searchInput" class="search-input" type="search" placeholder="Tìm tên cần, máy câu, hãng, mã SP..." oninput="renderCatalog()" />
+      <select id="categoryFilter" class="cat-select" onchange="renderCatalog()">
+        <option value="">Tất cả danh mục</option>
       </select>
-      <select id="brandFilter" onchange="renderCatalog()">
-        <option value="">Tất cả nhãn hiệu</option>
-      </select>
-      <button id="compactBtn" type="button" class="btn-compact" onclick="toggleCompactMode()">☰ Xem rút gọn</button>
     </div>
 
+    <div id="statusNote" class="status-note">Đang tải danh sách...</div>
     <div id="catalogContainer"></div>
-  </main>
+  </div>
 
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz2eOPdsKlhBZtrA71wA-heVZDYB_n8LWOkFhZ9Bz5j9GhG59jbqqdRkGqnShzmSUMesw/exec";
-    let publicItems = [];
-    const collapsedSections = {};
+    let items = [];
+    const collapsed = {};
 
     function fmtVnd(n) {
       return Number(n || 0).toLocaleString("vi-VN") + " đ";
@@ -337,59 +301,49 @@
         .replace(/"/g, "&quot;");
     }
 
-    function toggleCompactMode() {
-      document.body.classList.toggle("compact-mode");
-      const btn = document.getElementById("compactBtn");
-      btn.classList.toggle("active", document.body.classList.contains("compact-mode"));
-    }
-
     function toggleSection(catKey) {
-      collapsedSections[catKey] = !collapsedSections[catKey];
+      collapsed[catKey] = !collapsed[catKey];
       renderCatalog();
     }
 
-    function populateFilters(items) {
-      const catSel = document.getElementById("categoryFilter");
-      const brandSel = document.getElementById("brandFilter");
-      const curCat = catSel.value;
-      const curBrand = brandSel.value;
-
-      const cats = Array.from(new Set(items.map(x => x.phanloai).filter(Boolean)));
-      const brands = Array.from(new Set(items.map(x => x.nhanhieu).filter(Boolean)));
-
-      catSel.innerHTML = `<option value="">Tất cả phân loại</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-      brandSel.innerHTML = `<option value="">Tất cả nhãn hiệu</option>` + brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
-
-      if (cats.includes(curCat)) catSel.value = curCat;
-      if (brands.includes(curBrand)) brandSel.value = curBrand;
+    function populateCategories(list) {
+      const sel = document.getElementById("categoryFilter");
+      const cur = sel.value;
+      const cats = Array.from(new Set(list.map(x => String(x.phanloai || "").trim()).filter(Boolean)));
+      sel.innerHTML = `<option value="">Tất cả danh mục</option>` +
+        cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      if (cats.includes(cur)) sel.value = cur;
     }
 
-    function renderCard(it) {
-      const title = (it.nhanhieu ? it.nhanhieu + " " : "") + it.tensp;
-      const details = [
-        it.chatluong ? `Tình trạng: ${it.chatluong}` : "",
-        it.baohanh ? `BH: ${it.baohanh}` : ""
-      ].filter(Boolean).join(" • ");
+    function buildTags(it) {
+      const tags = [];
+      const cl = String(it.chatluong || "").trim();
+      const bh = String(it.baohanh || "").trim();
+      if (cl) {
+        cl.split(",").map(s => s.trim()).filter(Boolean).forEach(t => tags.push(t));
+      }
+      if (bh) {
+        tags.push(/^bảo hành/i.test(bh) || /^hết bảo hành/i.test(bh) ? bh : "Bảo hành " + bh);
+      }
+      return tags;
+    }
+
+    function renderItem(it) {
+      const title = ((it.nhanhieu ? String(it.nhanhieu).trim() + " " : "") + String(it.tensp || "").trim()).trim();
+      const tags = buildTags(it);
 
       return `
-        <article class="prod-card">
-          <div class="prod-thumb">
-            ${it.anhsp
-              ? `<img src="${esc(it.anhsp)}" alt="${esc(title)}" loading="lazy" />`
-              : `<span class="no-img">Chưa có ảnh</span>`}
+        <article class="item-card">
+          <div class="item-top">
+            <h3 class="item-title">${esc(title)}</h3>
+            ${it.masp ? `<span class="item-code">${esc(it.masp)}</span>` : ""}
           </div>
-          <div class="prod-body">
-            <div class="prod-meta">
-              <span>${esc(it.nhanhieu || it.phanloai || "Sản phẩm")}</span>
-              <span>Mã: <b>${esc(it.masp)}</b></span>
+          ${tags.length ? `
+            <div class="item-tags">
+              ${tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}
             </div>
-            <h3 class="prod-title">${esc(title)}</h3>
-            ${details ? `<div class="prod-desc">${esc(details)}</div>` : ""}
-            <div class="prod-footer">
-              <span class="price">${fmtVnd(it.giaban)}</span>
-              <span class="stock-badge">Còn ${Number(it.soluong !== undefined ? it.soluong : 1)}</span>
-            </div>
-          </div>
+          ` : ""}
+          <div class="item-price">${fmtVnd(it.giaban)}</div>
         </article>
       `;
     }
@@ -397,11 +351,9 @@
     function renderCatalog() {
       const kw = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       const cat = document.getElementById("categoryFilter").value;
-      const brand = document.getElementById("brandFilter").value;
 
-      const filtered = publicItems.filter(it => {
-        if (cat && it.phanloai !== cat) return false;
-        if (brand && it.nhanhieu !== brand) return false;
+      const filtered = items.filter(it => {
+        if (cat && String(it.phanloai || "").trim() !== cat) return false;
         if (kw) {
           const hay = `${it.masp} ${it.phanloai} ${it.nhanhieu} ${it.tensp} ${it.chatluong} ${it.baohanh}`.toLowerCase();
           if (!hay.includes(kw)) return false;
@@ -411,45 +363,44 @@
 
       const container = document.getElementById("catalogContainer");
       if (!filtered.length) {
-        container.innerHTML = `<div style="background:#fff;border-radius:12px;padding:16px;color:var(--muted)">Không có sản phẩm phù hợp.</div>`;
+        container.innerHTML = `<div class="empty-box">Không có sản phẩm phù hợp.</div>`;
         return;
       }
 
       const grouped = {};
       filtered.forEach(it => {
-        const key = it.phanloai || "Khác";
+        const key = String(it.phanloai || "").trim() || "Khác";
         if (!grouped[key]) grouped[key] = [];
         grouped[key].push(it);
       });
 
       container.innerHTML = Object.keys(grouped).map(catName => {
         const list = grouped[catName];
-        const isCollapsed = Boolean(collapsedSections[catName]);
+        const isCollapsed = Boolean(collapsed[catName]);
+        const safeKey = esc(catName.replace(/'/g, "\\'"));
         return `
-          <section class="section-block">
-            <div class="section-header" onclick="toggleSection('${esc(catName.replace(/'/g, "\\'"))}')">
-              <h2 class="section-title">
-                <span>${esc(catName)}</span>
-                <span class="count-pill">${list.length} món</span>
-              </h2>
-              <span class="toggle-hint">${isCollapsed ? "▼ Mở mục" : "▲ Thu gọn"}</span>
-            </div>
-            <div class="section-body ${isCollapsed ? "collapsed" : ""}">
-              <div class="grid">
-                ${list.map(renderCard).join("")}
+          <section class="section">
+            <div class="section-head" onclick="toggleSection('${safeKey}')">
+              <div class="section-left">
+                <h2 class="section-name">${esc(catName)}</h2>
+                <span class="section-count">${list.length}</span>
               </div>
+              <span class="section-toggle">${isCollapsed ? "Mở ▼" : "Thu gọn ▲"}</span>
+            </div>
+            <div class="section-list ${isCollapsed ? "collapsed" : ""}">
+              ${list.map(renderItem).join("")}
             </div>
           </section>
         `;
       }).join("");
     }
 
-    function loadCatalog() {
-      const cbName = "__chodocau_cat_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+    function loadData() {
+      const cbName = "__chodocau_init_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
       const timer = setTimeout(() => {
         cleanup();
-        document.getElementById("statusText").textContent = "Không tải được danh sách sản phẩm";
-      }, 7000);
+        document.getElementById("statusNote").textContent = "Không tải được dữ liệu từ máy chủ";
+      }, 8000);
 
       function cleanup() {
         clearTimeout(timer);
@@ -462,16 +413,16 @@
         cleanup();
         const stockList = res && res.ok && res.data && Array.isArray(res.data.stock) ? res.data.stock : null;
         if (!stockList) {
-          document.getElementById("statusText").textContent = "Lỗi dữ liệu danh mục";
+          document.getElementById("statusNote").textContent = "Lỗi dữ liệu phản hồi";
           return;
         }
-        publicItems = stockList.filter(x => {
+        items = stockList.filter(x => {
           if (!String(x.tensp || "").trim()) return false;
           const q = (x.soluong === "" || x.soluong === null || x.soluong === undefined) ? 1 : Number(x.soluong || 0);
-          return x.tinhtrang !== "Đã bán" && q > 0;
+          return String(x.tinhtrang || "").trim() !== "Đã bán" && q > 0;
         });
-        document.getElementById("statusText").textContent = `Đang có ${publicItems.length} mặt hàng sẵn sàng`;
-        populateFilters(publicItems);
+        document.getElementById("statusNote").textContent = `${items.length} sản phẩm đang bán`;
+        populateCategories(items);
         renderCatalog();
       };
 
@@ -480,12 +431,12 @@
       sc.src = WEB_APP_URL + (WEB_APP_URL.includes("?") ? "&" : "?") + "action=init&callback=" + cbName + "&_t=" + Date.now();
       sc.onerror = function () {
         cleanup();
-        document.getElementById("statusText").textContent = "Không kết nối được máy chủ";
+        document.getElementById("statusNote").textContent = "Không kết nối được máy chủ";
       };
       document.body.appendChild(sc);
     }
 
-    loadCatalog();
+    loadData();
   </script>
 </body>
 </html>
