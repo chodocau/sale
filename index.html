@@ -1,802 +1,491 @@
-// ====== CẤU HÌNH SHEET & MÃ SP ======
-const SHEET_KHO = "khohang";
-const SHEET_DON = "donhang";
-const SHEET_DOITAC = "doitac";
-const CODE_LENGTH = 4;
-// =====================================
-
-function onOpen() {
-  SpreadsheetApp.getUi()
-    .createMenu("🎣 Quản lý Kho")
-    .addItem("Tạo mã SP cho dòng trống", "fillMissingProductCodesOnSheet")
-    .addItem("Thiết lập Data Validation & Cột SL", "setupSheetDataValidation")
-    .addToUi();
-}
-
-function fillMissingProductCodesOnSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const khoSheet = ss.getSheetByName(SHEET_KHO);
-  const ui = SpreadsheetApp.getUi();
-
-  if (!khoSheet) {
-    ui.alert("Không tìm thấy tab '" + SHEET_KHO + "'.");
-    return;
-  }
-
-  ensureKhoColumns_(khoSheet);
-  const lastRow = khoSheet.getLastRow();
-  if (lastRow < 2) {
-    ui.alert("Chưa có dữ liệu sản phẩm nào trong tab '" + SHEET_KHO + "'.");
-    return;
-  }
-
-  const range = khoSheet.getRange(2, 1, lastRow - 1, 13);
-  const values = range.getValues();
-  let updatedCount = 0;
-
-  for (let i = 0; i < values.length; i++) {
-    const codeCell = String(values[i][2] || "").trim();
-    const nameCell = String(values[i][3] || "").trim();
-    const statusCell = String(values[i][4] || "").trim();
-    const qtyRaw = values[i][12];
-
-    if (nameCell) {
-      if (!codeCell) {
-        khoSheet.getRange(i + 2, 3).setValue(generateUniqueProductCode(khoSheet, CODE_LENGTH));
-        updatedCount++;
-      }
-      if (!statusCell) {
-        khoSheet.getRange(i + 2, 5).setValue("Sẵn sàng bán");
-      }
-      if (qtyRaw === "" || qtyRaw === null || qtyRaw === undefined) {
-        khoSheet.getRange(i + 2, 13).setValue(1);
-      }
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>chodocau — Danh mục đồ câu</title>
+  <style>
+    :root {
+      --lime-top: #eef5ea;
+      --lime-mid: #d7e8cf;
+      --lime-base: #9ec494;
+      --lime-deep: #4e8349;
+      --lime-dark: #285227;
+      --surface: rgba(255, 255, 255, 0.94);
+      --border: rgba(40, 82, 39, 0.18);
+      --border-strong: rgba(40, 82, 39, 0.34);
+      --text: #182918;
+      --muted: #4b634a;
+      --price: #c62828;
+      --ok: #1b5e20;
     }
-  }
 
-  ui.alert(
-    updatedCount > 0
-      ? `Đã cập nhật mã / số lượng cho ${updatedCount} sản phẩm!`
-      : "Dữ liệu kho đã đầy đủ mã và số lượng."
-  );
-}
+    * { box-sizing: border-box; }
 
-function getOrCreateSheet_(name, headers) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(name);
-  if (!sh) {
-    sh = ss.insertSheet(name);
-  }
-  if (sh.getLastRow() === 0 && headers && headers.length) {
-    sh.appendRow(headers);
-  }
-  return sh;
-}
-
-function ensureKhoColumns_(sh) {
-  const expected = [
-    "phanloai", "nhanhieu", "masp", "tensp", "tinhtrang",
-    "chatluong", "baohanh", "gianhap", "giaban", "anhsp",
-    "nguoiban", "khachmua", "soluong"
-  ];
-  const lastCol = Math.max(sh.getLastColumn(), expected.length);
-  const currentHeaders = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || "").trim());
-  for (let i = 0; i < expected.length; i++) {
-    if (!currentHeaders[i]) {
-      sh.getRange(1, i + 1).setValue(expected[i]);
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--lime-top) 0%, var(--lime-mid) 45%, var(--lime-base) 100%);
     }
-  }
-  if (sh.getLastRow() >= 2) {
-    const qtyVals = sh.getRange(2, 13, sh.getLastRow() - 1, 1).getValues();
-    const nameVals = sh.getRange(2, 4, sh.getLastRow() - 1, 1).getValues();
-    for (let i = 0; i < qtyVals.length; i++) {
-      if (String(nameVals[i][0] || "").trim() && (qtyVals[i][0] === "" || qtyVals[i][0] === null || qtyVals[i][0] === undefined)) {
-        sh.getRange(i + 2, 13).setValue(1);
-      }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 10px 14px;
+      background: rgba(238, 245, 234, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
-  }
-}
 
-function ensureDonColumns_(sh) {
-  const expected = [
-    "sohd", "ngay", "masp", "tensp", "khachhang",
-    "sdt", "diachi", "giaban", "loinhuan", "nguoiban",
-    "giamgia", "quatang", "trangthai_tt", "datra", "ghichu",
-    "items_json"
-  ];
-  const lastCol = Math.max(sh.getLastColumn(), expected.length);
-  const currentHeaders = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h || "").trim());
-  for (let i = 0; i < expected.length; i++) {
-    if (!currentHeaders[i]) {
-      sh.getRange(1, i + 1).setValue(expected[i]);
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-  }
-}
 
-function formatDateVn_(val) {
-  if (!val) return "";
-  if (Object.prototype.toString.call(val) === "[object Date]" && !isNaN(val.getTime())) {
-    return Utilities.formatDate(val, "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm");
-  }
-  const s = String(val).trim();
-  if (/^\d{2}\/\d{2}\/\d{4}/.test(s)) return s;
-  const parsed = new Date(s);
-  if (!isNaN(parsed.getTime())) {
-    return Utilities.formatDate(parsed, "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm");
-  }
-  return s;
-}
+    .brand h1 { margin: 0; font-size: 1.1rem; color: var(--lime-dark); }
+    .brand p { margin: 2px 0 0; font-size: 0.76rem; color: var(--muted); }
 
-function setupSheetDataValidation() {
-  const kho = getOrCreateSheet_(SHEET_KHO, [
-    "phanloai", "nhanhieu", "masp", "tensp", "tinhtrang",
-    "chatluong", "baohanh", "gianhap", "giaban", "anhsp",
-    "nguoiban", "khachmua", "soluong"
-  ]);
-  ensureKhoColumns_(kho);
+    .zalo-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--lime-dark);
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
 
-  const don = getOrCreateSheet_(SHEET_DON, [
-    "sohd", "ngay", "masp", "tensp", "khachhang",
-    "sdt", "diachi", "giaban", "loinhuan", "nguoiban",
-    "giamgia", "quatang", "trangthai_tt", "datra", "ghichu",
-    "items_json"
-  ]);
-  ensureDonColumns_(don);
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 14px 48px;
+    }
 
-  const doitac = getOrCreateSheet_(SHEET_DOITAC, [
-    "loai", "ten", "sdt", "diachi", "ghichu"
-  ]);
+    .filter-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
 
-  const maxRows = 500;
+    .filter-bar input, .filter-bar select, .btn-compact {
+      height: 34px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 0.83rem;
+      color: var(--text);
+    }
 
-  const ruleLoai = SpreadsheetApp.newDataValidation()
-    .requireValueInList(["Cần câu", "Máy câu", "Thùng câu", "Phụ kiện", "Dây câu", "Mồi câu", "Khác"], true)
-    .setAllowInvalid(true)
-    .build();
-  kho.getRange(2, 1, maxRows, 1).setDataValidation(ruleLoai);
+    .filter-bar input {
+      flex: 1;
+      min-width: 210px;
+    }
 
-  const ruleTrangThai = SpreadsheetApp.newDataValidation()
-    .requireValueInList(["Sẵn sàng bán", "Đang giữ", "Đã bán"], true)
-    .setAllowInvalid(false)
-    .build();
-  kho.getRange(2, 5, maxRows, 1).setDataValidation(ruleTrangThai);
+    .btn-compact {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--lime-dark);
+      background: #f2f8ef;
+    }
 
-  const ruleLoaiDoiTac = SpreadsheetApp.newDataValidation()
-    .requireValueInList(["Người bán", "Đại lý", "Hãng", "Khách mua"], true)
-    .setAllowInvalid(true)
-    .build();
-  doitac.getRange(2, 1, maxRows, 1).setDataValidation(ruleLoaiDoiTac);
+    .btn-compact.active {
+      background: var(--lime-dark);
+      color: #fff;
+      border-color: var(--lime-dark);
+    }
 
-  const refRange = doitac.getRange("B2:B200");
-  const ruleRef = SpreadsheetApp.newDataValidation()
-    .requireValueInRange(refRange, true)
-    .setAllowInvalid(true)
-    .build();
-  kho.getRange(2, 11, maxRows, 1).setDataValidation(ruleRef);
-  kho.getRange(2, 12, maxRows, 1).setDataValidation(ruleRef);
+    .section-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
 
-  SpreadsheetApp.getUi().alert("Đã thiết lập Data Validation và cột 'soluong' cho bảng kho!");
-}
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 13px;
+      background: rgba(158, 196, 148, 0.24);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
 
-function extractValidationLists_(kho, doitac) {
-  const lists = {
-    phanloai: ["Cần câu", "Máy câu", "Thùng câu", "Phụ kiện", "Dây câu", "Mồi câu", "Khác"],
-    nhanhieu: [],
-    tinhtrang: ["Sẵn sàng bán", "Đang giữ", "Đã bán"],
-    chatluong: [],
-    baohanh: [],
-    nguoiban: [],
-    khachmua: []
-  };
+    .section-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--lime-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-  function addUnique(arr, val) {
-    const s = String(val || "").trim();
-    if (!s) return;
-    if (arr.indexOf(s) === -1) arr.push(s);
-  }
+    .count-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #fff;
+      color: var(--lime-dark);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
 
-  if (kho) {
-    const colMap = {
-      1: "phanloai",
-      2: "nhanhieu",
-      5: "tinhtrang",
-      6: "chatluong",
-      7: "baohanh",
-      11: "nguoiban",
-      12: "khachmua"
-    };
-    Object.keys(colMap).forEach(colStr => {
-      const colIdx = Number(colStr);
-      const targetKey = colMap[colStr];
-      const rule = kho.getRange(2, colIdx).getDataValidation();
-      if (rule) {
-        const type = rule.getCriteriaType();
-        const args = rule.getCriteriaValues();
-        if (type === SpreadsheetApp.DataValidationCriteria.VALUE_IN_LIST && Array.isArray(args[0])) {
-          args[0].forEach(v => addUnique(lists[targetKey], v));
-        } else if (type === SpreadsheetApp.DataValidationCriteria.VALUE_IN_RANGE && args[0]) {
-          args[0].getValues().flat().forEach(v => addUnique(lists[targetKey], v));
+    .toggle-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .section-body.collapsed {
+      display: none;
+    }
+
+    .grid {
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .prod-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .prod-thumb {
+      width: 100%;
+      height: 128px;
+      background: rgba(158, 196, 148, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .prod-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .no-img {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .prod-body {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .prod-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .prod-title {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .prod-desc {
+      font-size: 0.73rem;
+      color: var(--muted);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .prod-footer {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .price {
+      color: var(--price);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .stock-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--ok);
+      background: #e8f5e9;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    body.compact-mode .grid {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    body.compact-mode .prod-card {
+      flex-direction: row;
+      align-items: center;
+      padding: 6px 10px;
+      gap: 10px;
+    }
+
+    body.compact-mode .prod-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
+    }
+
+    body.compact-mode .prod-body {
+      padding: 0;
+      gap: 2px;
+    }
+
+    body.compact-mode .prod-desc {
+      -webkit-line-clamp: 1;
+    }
+
+    body.compact-mode .prod-footer {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>chodocau — Danh mục sản phẩm</h1>
+        <p id="statusText">Đang tải danh sách sản phẩm...</p>
+      </div>
+      <div class="zalo-badge">Zalo: 0911610001</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="filter-bar">
+      <input id="searchInput" type="search" placeholder="Tìm theo tên, mã SP, hãng, độ mới..." oninput="renderCatalog()" />
+      <select id="categoryFilter" onchange="renderCatalog()">
+        <option value="">Tất cả phân loại</option>
+      </select>
+      <select id="brandFilter" onchange="renderCatalog()">
+        <option value="">Tất cả nhãn hiệu</option>
+      </select>
+      <button id="compactBtn" type="button" class="btn-compact" onclick="toggleCompactMode()">☰ Xem rút gọn</button>
+    </div>
+
+    <div id="catalogContainer"></div>
+  </main>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz2eOPdsKlhBZtrA71wA-heVZDYB_n8LWOkFhZ9Bz5j9GhG59jbqqdRkGqnShzmSUMesw/exec";
+    let publicItems = [];
+    const collapsedSections = {};
+
+    function fmtVnd(n) {
+      return Number(n || 0).toLocaleString("vi-VN") + " đ";
+    }
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function toggleCompactMode() {
+      document.body.classList.toggle("compact-mode");
+      const btn = document.getElementById("compactBtn");
+      btn.classList.toggle("active", document.body.classList.contains("compact-mode"));
+    }
+
+    function toggleSection(catKey) {
+      collapsedSections[catKey] = !collapsedSections[catKey];
+      renderCatalog();
+    }
+
+    function populateFilters(items) {
+      const catSel = document.getElementById("categoryFilter");
+      const brandSel = document.getElementById("brandFilter");
+      const curCat = catSel.value;
+      const curBrand = brandSel.value;
+
+      const cats = Array.from(new Set(items.map(x => x.phanloai).filter(Boolean)));
+      const brands = Array.from(new Set(items.map(x => x.nhanhieu).filter(Boolean)));
+
+      catSel.innerHTML = `<option value="">Tất cả phân loại</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      brandSel.innerHTML = `<option value="">Tất cả nhãn hiệu</option>` + brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
+
+      if (cats.includes(curCat)) catSel.value = curCat;
+      if (brands.includes(curBrand)) brandSel.value = curBrand;
+    }
+
+    function renderCard(it) {
+      const title = (it.nhanhieu ? it.nhanhieu + " " : "") + it.tensp;
+      const details = [
+        it.chatluong ? `Tình trạng: ${it.chatluong}` : "",
+        it.baohanh ? `BH: ${it.baohanh}` : ""
+      ].filter(Boolean).join(" • ");
+
+      return `
+        <article class="prod-card">
+          <div class="prod-thumb">
+            ${it.anhsp
+              ? `<img src="${esc(it.anhsp)}" alt="${esc(title)}" loading="lazy" />`
+              : `<span class="no-img">Chưa có ảnh</span>`}
+          </div>
+          <div class="prod-body">
+            <div class="prod-meta">
+              <span>${esc(it.nhanhieu || it.phanloai || "Sản phẩm")}</span>
+              <span>Mã: <b>${esc(it.masp)}</b></span>
+            </div>
+            <h3 class="prod-title">${esc(title)}</h3>
+            ${details ? `<div class="prod-desc">${esc(details)}</div>` : ""}
+            <div class="prod-footer">
+              <span class="price">${fmtVnd(it.giaban)}</span>
+              <span class="stock-badge">Còn ${Number(it.soluong !== undefined ? it.soluong : 1)}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCatalog() {
+      const kw = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const cat = document.getElementById("categoryFilter").value;
+      const brand = document.getElementById("brandFilter").value;
+
+      const filtered = publicItems.filter(it => {
+        if (cat && it.phanloai !== cat) return false;
+        if (brand && it.nhanhieu !== brand) return false;
+        if (kw) {
+          const hay = `${it.masp} ${it.phanloai} ${it.nhanhieu} ${it.tensp} ${it.chatluong} ${it.baohanh}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
         }
-      }
-    });
-
-    if (kho.getLastRow() >= 2) {
-      const lastCol = Math.max(kho.getLastColumn(), 13);
-      const vals = kho.getRange(2, 1, kho.getLastRow() - 1, lastCol).getValues();
-      vals.forEach(r => {
-        addUnique(lists.phanloai, r[0]);
-        addUnique(lists.nhanhieu, r[1]);
-        addUnique(lists.tinhtrang, r[4]);
-        addUnique(lists.chatluong, r[5]);
-        addUnique(lists.baohanh, r[6]);
-        addUnique(lists.nguoiban, r[10]);
-        addUnique(lists.khachmua, r[11]);
+        return true;
       });
-    }
-  }
 
-  if (doitac && doitac.getLastRow() >= 2) {
-    const pRows = doitac.getRange(2, 1, doitac.getLastRow() - 1, 2).getValues();
-    pRows.forEach(r => {
-      const loai = String(r[0] || "").trim().toLowerCase();
-      const ten = String(r[1] || "").trim();
-      if (!ten) return;
-      if (loai.indexOf("khách") !== -1 || loai.indexOf("khach") !== -1) {
-        addUnique(lists.khachmua, ten);
-      } else {
-        addUnique(lists.nguoiban, ten);
-      }
-    });
-  }
-
-  return lists;
-}
-
-function doGet(e) {
-  const params = (e && e.parameter) || {};
-  const action = params.action || "init";
-  const callback = params.callback || "";
-
-  if (action === "init") {
-    const payload = { ok: true, data: getManagerPayload_() };
-    if (callback) {
-      return ContentService.createTextOutput(callback + "(" + JSON.stringify(payload) + ")")
-        .setMimeType(ContentService.MimeType.JAVASCRIPT);
-    }
-    return jsonResponse_(payload);
-  }
-
-  return jsonResponse_({ ok: false, error: "Unsupported action" });
-}
-
-function parseOrderItemsFromRow_(row) {
-  try {
-    if (row[15]) {
-      const parsed = JSON.parse(String(row[15]));
-      if (Array.isArray(parsed) && parsed.length) return parsed;
-    }
-  } catch (e) {}
-
-  const codes = String(row[2] || "").split(",").map(s => s.trim()).filter(Boolean);
-  const names = String(row[3] || "").split(" + ").map(s => s.trim()).filter(Boolean);
-  return names.map((nm, idx) => ({
-    masp: codes[idx] || "",
-    tensp: nm.replace(/\s*\(Tặng\)\s*$/i, "").replace(/\s*x\d+\s*$/i, "").trim(),
-    qty: 1,
-    giaban: Number(row[7] || 0) / Math.max(1, names.length),
-    originalPrice: Number(row[7] || 0) / Math.max(1, names.length),
-    gianhap: 0,
-    nguoiban: String(row[9] || ""),
-    isGift: /\(Tặng\)/i.test(nm)
-  }));
-}
-
-function restoreStockFromOrderItems_(kho, orderItems) {
-  if (!kho || !Array.isArray(orderItems) || !orderItems.length) return;
-  const lastRow = kho.getLastRow();
-  if (lastRow < 2) return;
-
-  const restoreMap = {};
-  orderItems.forEach(it => {
-    const c = String(it.masp || "").trim().toLowerCase();
-    const q = Math.max(1, Number(it.qty || 1));
-    if (c) restoreMap[c] = (restoreMap[c] || 0) + q;
-  });
-
-  const lastCol = Math.max(kho.getLastColumn(), 13);
-  const rows = kho.getRange(2, 1, lastRow - 1, lastCol).getValues();
-  for (let i = 0; i < rows.length; i++) {
-    const c = String(rows[i][2] || "").trim().toLowerCase();
-    if (restoreMap[c]) {
-      const curQty = Math.max(0, Number(rows[i][12] || 0));
-      const nextQty = curQty + restoreMap[c];
-      const rowNum = i + 2;
-      kho.getRange(rowNum, 13).setValue(nextQty);
-      kho.getRange(rowNum, 5).setValue(nextQty > 0 ? "Sẵn sàng bán" : "Đã bán");
-      if (nextQty > 0) kho.getRange(rowNum, 12).setValue("");
-    }
-  }
-}
-
-function buildOrderRowValues_(body, kho, existingSohd, existingNgay) {
-  const rawItems = Array.isArray(body.items) ? body.items : [];
-  const khach = String(body.khachhang || "").trim();
-  const sdt = String(body.sdt || "").trim();
-  const diachi = String(body.diachi || "").trim();
-  const giamgia = Math.max(0, Number(body.giamgia || 0));
-  const ghichu = String(body.ghichu || "").trim();
-  const trangthaiTt = String(body.trangthai_tt || "Đã thanh toán").trim();
-
-  let subtotal = 0;
-  let totalCost = 0;
-  const codesArr = [];
-  const namesArr = [];
-  const giftNamesArr = [];
-  const sellersSet = new Set();
-  const normalizedItems = [];
-
-  const lastRow = kho.getLastRow();
-  const lastCol = Math.max(kho.getLastColumn(), 13);
-  const khoRows = lastRow >= 2 ? kho.getRange(2, 1, lastRow - 1, lastCol).getValues() : [];
-
-  rawItems.forEach(it => {
-    const code = String(it.masp || "").trim();
-    const isGift = Boolean(it.isGift);
-    const qty = Math.max(1, Number(it.qty || 1));
-    let matchedRowIdx = -1;
-    let matchedData = null;
-
-    if (code) {
-      for (let i = 0; i < khoRows.length; i++) {
-        if (String(khoRows[i][2] || "").trim().toLowerCase() === code.toLowerCase()) {
-          matchedRowIdx = i + 2;
-          matchedData = khoRows[i];
-          break;
-        }
-      }
-    }
-
-    const originalUnitPrice = Number(it.originalPrice !== undefined ? it.originalPrice : (matchedData ? matchedData[8] : it.giaban || 0) || 0);
-    const chargedUnitPrice = isGift ? 0 : Number(it.giaban !== undefined ? it.giaban : originalUnitPrice || 0);
-    const itemCost = Number(it.gianhap !== undefined ? it.gianhap : (matchedData ? matchedData[7] : 0) || 0) * qty;
-    const itemSeller = String(it.nguoiban || (matchedData ? matchedData[10] : "") || "").trim();
-    const itemName = String(it.tensp || (matchedData ? ((matchedData[1] ? matchedData[1] + " " : "") + matchedData[3]) : "") || "").trim();
-
-    subtotal += chargedUnitPrice * qty;
-    totalCost += itemCost;
-    if (code) codesArr.push(code);
-
-    const qtyLabel = qty > 1 ? ` x${qty}` : "";
-    const displayName = isGift ? `${itemName}${qtyLabel} (Tặng)` : `${itemName}${qtyLabel}`;
-    if (displayName) namesArr.push(displayName);
-    if (isGift && itemName) giftNamesArr.push(`${itemName}${qtyLabel}`);
-    if (itemSeller) sellersSet.add(itemSeller);
-
-    normalizedItems.push({
-      masp: code,
-      tensp: itemName,
-      qty: qty,
-      giaban: chargedUnitPrice,
-      originalPrice: originalUnitPrice,
-      gianhap: Number(it.gianhap !== undefined ? it.gianhap : (matchedData ? matchedData[7] : 0) || 0),
-      nguoiban: itemSeller,
-      isGift: isGift
-    });
-
-    if (matchedRowIdx >= 2) {
-      const curStockQty = (matchedData[12] === "" || matchedData[12] === null || matchedData[12] === undefined)
-        ? 1
-        : Math.max(0, Number(matchedData[12] || 0));
-      const nextStockQty = Math.max(0, curStockQty - qty);
-      kho.getRange(matchedRowIdx, 13).setValue(nextStockQty);
-      if (nextStockQty === 0) {
-        kho.getRange(matchedRowIdx, 5).setValue("Đã bán");
-        kho.getRange(matchedRowIdx, 12).setValue(khach);
-      } else {
-        kho.getRange(matchedRowIdx, 5).setValue("Sẵn sàng bán");
-      }
-    }
-  });
-
-  const finalTotal = Math.max(0, subtotal - giamgia);
-  const loinhuan = finalTotal - totalCost;
-  const datra = trangthaiTt === "Khách nợ"
-    ? Math.max(0, Math.min(finalTotal, Number(body.datra || 0)))
-    : finalTotal;
-
-  const sohd = existingSohd || ("HD" + String(Date.now()).slice(-6));
-  const ngay = existingNgay || Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm");
-  const nguoibanTong = Array.from(sellersSet).join(", ");
-  const quatangText = giftNamesArr.join(", ") || String(body.quatang || "").trim();
-
-  return {
-    sohd: sohd,
-    rowValues: [
-      sohd,
-      ngay,
-      codesArr.join(", "),
-      namesArr.join(" + "),
-      khach,
-      sdt,
-      diachi,
-      finalTotal,
-      loinhuan,
-      nguoibanTong,
-      giamgia,
-      quatangText,
-      trangthaiTt,
-      datra,
-      ghichu,
-      JSON.stringify(normalizedItems)
-    ]
-  };
-}
-
-function handleManagerPost_(body) {
-  const action = body.action;
-  const kho = getOrCreateSheet_(SHEET_KHO, [
-    "phanloai", "nhanhieu", "masp", "tensp", "tinhtrang",
-    "chatluong", "baohanh", "gianhap", "giaban", "anhsp",
-    "nguoiban", "khachmua", "soluong"
-  ]);
-  ensureKhoColumns_(kho);
-
-  const don = getOrCreateSheet_(SHEET_DON, [
-    "sohd", "ngay", "masp", "tensp", "khachhang",
-    "sdt", "diachi", "giaban", "loinhuan", "nguoiban",
-    "giamgia", "quatang", "trangthai_tt", "datra", "ghichu",
-    "items_json"
-  ]);
-  ensureDonColumns_(don);
-
-  const doitac = getOrCreateSheet_(SHEET_DOITAC, [
-    "loai", "ten", "sdt", "diachi", "ghichu"
-  ]);
-
-  if (action === "addPartner") {
-    upsertPartner_(
-      doitac,
-      String(body.loai || "Người bán").trim(),
-      String(body.ten || "").trim(),
-      String(body.sdt || "").trim(),
-      String(body.diachi || "").trim(),
-      String(body.ghichu || "").trim()
-    );
-    return jsonResponse_({ ok: true, data: getManagerPayload_() });
-  }
-
-  if (action === "importStock") {
-    const code = String(body.masp || "").trim().toUpperCase() || generateUniqueProductCode(kho, CODE_LENGTH);
-    const sellerName = String(body.nguoiban || "").trim();
-    const sellerType = String(body.loaiNguoiBan || "Người bán").trim();
-    const qty = Math.max(1, Number(body.soluong || 1));
-
-    kho.appendRow([
-      String(body.phanloai || "Khác").trim(),
-      String(body.nhanhieu || "").trim(),
-      code,
-      String(body.tensp || "").trim(),
-      "Sẵn sàng bán",
-      String(body.chatluong || "").trim(),
-      String(body.baohanh || "").trim(),
-      Number(body.gianhap || 0),
-      Number(body.giaban || 0),
-      String(body.anhsp || "").trim(),
-      sellerName,
-      "",
-      qty
-    ]);
-
-    if (sellerName) {
-      upsertPartner_(doitac, sellerType, sellerName, "", "", "");
-    }
-
-    return jsonResponse_({ ok: true, masp: code, data: getManagerPayload_() });
-  }
-
-  if (action === "updateStock") {
-    const rowIndex = Number(body.rowIndex || 0);
-    if (rowIndex >= 2 && rowIndex <= kho.getLastRow()) {
-      const qty = Math.max(0, Number(body.soluong !== undefined ? body.soluong : 1));
-      const status = qty === 0 ? "Đã bán" : String(body.tinhtrang || "Sẵn sàng bán").trim();
-      kho.getRange(rowIndex, 1, 1, 13).setValues([[
-        String(body.phanloai || "").trim(),
-        String(body.nhanhieu || "").trim(),
-        String(body.masp || "").trim().toUpperCase(),
-        String(body.tensp || "").trim(),
-        status,
-        String(body.chatluong || "").trim(),
-        String(body.baohanh || "").trim(),
-        Number(body.gianhap || 0),
-        Number(body.giaban || 0),
-        String(body.anhsp || "").trim(),
-        String(body.nguoiban || "").trim(),
-        String(body.khachmua || "").trim(),
-        qty
-      ]]);
-    }
-    return jsonResponse_({ ok: true, data: getManagerPayload_() });
-  }
-
-  if (action === "createOrder") {
-    const built = buildOrderRowValues_(body, kho, "", "");
-    don.appendRow(built.rowValues);
-
-    const khach = String(body.khachhang || "").trim();
-    if (khach) {
-      upsertPartner_(
-        doitac,
-        "Khách mua",
-        khach,
-        String(body.sdt || "").trim(),
-        String(body.diachi || "").trim(),
-        String(body.ghichu || "").trim()
-      );
-    }
-
-    return jsonResponse_({ ok: true, sohd: built.sohd, data: getManagerPayload_() });
-  }
-
-  if (action === "updateOrder") {
-    const targetSohd = String(body.sohd || "").trim();
-    const lastRow = don.getLastRow();
-    if (lastRow >= 2 && targetSohd) {
-      const rows = don.getRange(2, 1, lastRow - 1, 16).getValues();
-      for (let i = 0; i < rows.length; i++) {
-        if (String(rows[i][0] || "").trim() === targetSohd) {
-          const oldItems = parseOrderItemsFromRow_(rows[i]);
-          restoreStockFromOrderItems_(kho, oldItems);
-
-          const oldNgay = formatDateVn_(rows[i][1]);
-          const built = buildOrderRowValues_(body, kho, targetSohd, oldNgay);
-          don.getRange(i + 2, 1, 1, 16).setValues([built.rowValues]);
-
-          const khach = String(body.khachhang || "").trim();
-          if (khach) {
-            upsertPartner_(
-              doitac,
-              "Khách mua",
-              khach,
-              String(body.sdt || "").trim(),
-              String(body.diachi || "").trim(),
-              String(body.ghichu || "").trim()
-            );
-          }
-          break;
-        }
-      }
-    }
-    return jsonResponse_({ ok: true, sohd: targetSohd, data: getManagerPayload_() });
-  }
-
-  if (action === "deleteOrder") {
-    const targetSohd = String(body.sohd || "").trim();
-    const lastRow = don.getLastRow();
-    if (lastRow >= 2 && targetSohd) {
-      const rows = don.getRange(2, 1, lastRow - 1, 16).getValues();
-      for (let i = 0; i < rows.length; i++) {
-        if (String(rows[i][0] || "").trim() === targetSohd) {
-          const oldItems = parseOrderItemsFromRow_(rows[i]);
-          restoreStockFromOrderItems_(kho, oldItems);
-          don.deleteRow(i + 2);
-          break;
-        }
-      }
-    }
-    return jsonResponse_({ ok: true, data: getManagerPayload_() });
-  }
-
-  if (action === "settleOrderDebt") {
-    const sohd = String(body.sohd || "").trim();
-    const lastRow = don.getLastRow();
-    if (lastRow >= 2 && sohd) {
-      const rows = don.getRange(2, 1, lastRow - 1, 16).getValues();
-      for (let i = 0; i < rows.length; i++) {
-        if (String(rows[i][0] || "").trim() === sohd) {
-          const total = Number(rows[i][7] || 0);
-          const oldNote = String(rows[i][14] || "").trim();
-          const addNote = String(body.ghichu || "").trim();
-          const mergedNote = [oldNote, addNote].filter(Boolean).join(" | ");
-          don.getRange(i + 2, 13).setValue("Đã thanh toán");
-          don.getRange(i + 2, 14).setValue(total);
-          if (mergedNote) don.getRange(i + 2, 15).setValue(mergedNote);
-          break;
-        }
-      }
-    }
-    return jsonResponse_({ ok: true, data: getManagerPayload_() });
-  }
-
-  return jsonResponse_({ ok: false, error: "Unknown action" });
-}
-
-function upsertPartner_(sh, loai, ten, sdt, diachi, ghichu) {
-  if (!ten) return;
-  const lastRow = sh.getLastRow();
-  if (lastRow >= 2) {
-    const rows = sh.getRange(2, 1, lastRow - 1, 5).getValues();
-    for (let i = 0; i < rows.length; i++) {
-      const existingName = String(rows[i][1] || "").trim().toLowerCase();
-      if (existingName === ten.toLowerCase()) {
-        const rowNum = i + 2;
-        if (loai) sh.getRange(rowNum, 1).setValue(loai);
-        if (sdt) sh.getRange(rowNum, 3).setValue(sdt);
-        if (diachi) sh.getRange(rowNum, 4).setValue(diachi);
-        if (ghichu) {
-          const curNote = String(rows[i][4] || "").trim();
-          if (!curNote.includes(ghichu)) {
-            sh.getRange(rowNum, 5).setValue([curNote, ghichu].filter(Boolean).join(" | "));
-          }
-        }
+      const container = document.getElementById("catalogContainer");
+      if (!filtered.length) {
+        container.innerHTML = `<div style="background:#fff;border-radius:12px;padding:16px;color:var(--muted)">Không có sản phẩm phù hợp.</div>`;
         return;
       }
-    }
-  }
-  sh.appendRow([loai || "Khách mua", ten, sdt, diachi, ghichu]);
-}
 
-function getManagerPayload_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const kho = ss.getSheetByName(SHEET_KHO);
-  const don = ss.getSheetByName(SHEET_DON);
-  const doitac = ss.getSheetByName(SHEET_DOITAC);
-
-  const stock = [];
-  if (kho && kho.getLastRow() >= 2) {
-    const lastCol = Math.max(kho.getLastColumn(), 13);
-    const rows = kho.getRange(2, 1, kho.getLastRow() - 1, lastCol).getValues();
-    rows.forEach((r, idx) => {
-      if (!r[3]) return;
-      const qty = (r[12] === "" || r[12] === null || r[12] === undefined) ? 1 : Number(r[12] || 0);
-      stock.push({
-        rowIndex: idx + 2,
-        phanloai: String(r[0] || ""),
-        nhanhieu: String(r[1] || ""),
-        masp: String(r[2] || ""),
-        tensp: String(r[3] || ""),
-        tinhtrang: String(r[4] || (qty > 0 ? "Sẵn sàng bán" : "Đã bán")),
-        chatluong: String(r[5] || ""),
-        baohanh: String(r[6] || ""),
-        gianhap: Number(r[7] || 0),
-        giaban: Number(r[8] || 0),
-        anhsp: String(r[9] || ""),
-        nguoiban: String(r[10] || ""),
-        khachmua: String(r[11] || ""),
-        soluong: qty
+      const grouped = {};
+      filtered.forEach(it => {
+        const key = it.phanloai || "Khác";
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(it);
       });
-    });
-  }
 
-  const orders = [];
-  if (don && don.getLastRow() >= 2) {
-    const lastCol = Math.max(don.getLastColumn(), 16);
-    const rows = don.getRange(2, 1, don.getLastRow() - 1, lastCol).getValues();
-    rows.forEach(r => {
-      if (!r[0] && !r[3]) return;
-      const total = Number(r[7] || 0);
-      const stTt = String(r[12] || "Đã thanh toán").trim();
-      const paid = (r[13] !== "" && r[13] !== undefined)
-        ? Number(r[13])
-        : (stTt === "Khách nợ" ? 0 : total);
-
-      orders.push({
-        sohd: String(r[0] || ""),
-        ngay: formatDateVn_(r[1]),
-        masp: String(r[2] || ""),
-        tensp: String(r[3] || ""),
-        khachhang: String(r[4] || ""),
-        sdt: String(r[5] || ""),
-        diachi: String(r[6] || ""),
-        giaban: total,
-        loinhuan: Number(r[8] || 0),
-        nguoiban: String(r[9] || ""),
-        giamgia: Number(r[10] || 0),
-        quatang: String(r[11] || ""),
-        trangthai_tt: stTt,
-        datra: paid,
-        ghichu: String(r[14] || ""),
-        items: parseOrderItemsFromRow_(r)
-      });
-    });
-  }
-
-  const partners = [];
-  if (doitac && doitac.getLastRow() >= 2) {
-    const rows = doitac.getRange(2, 1, doitac.getLastRow() - 1, 5).getValues();
-    rows.forEach(r => {
-      if (!r[1]) return;
-      partners.push({
-        loai: String(r[0] || "Người bán"),
-        ten: String(r[1] || ""),
-        sdt: String(r[2] || ""),
-        diachi: String(r[3] || ""),
-        ghichu: String(r[4] || "")
-      });
-    });
-  }
-
-  const validationLists = extractValidationLists_(kho, doitac);
-  return { stock, orders: orders.reverse(), partners, validationLists };
-}
-
-function jsonResponse_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  try {
-    if (!e || !e.postData || !e.postData.contents) {
-      return ContentService.createTextOutput("OK");
+      container.innerHTML = Object.keys(grouped).map(catName => {
+        const list = grouped[catName];
+        const isCollapsed = Boolean(collapsedSections[catName]);
+        return `
+          <section class="section-block">
+            <div class="section-header" onclick="toggleSection('${esc(catName.replace(/'/g, "\\'"))}')">
+              <h2 class="section-title">
+                <span>${esc(catName)}</span>
+                <span class="count-pill">${list.length} món</span>
+              </h2>
+              <span class="toggle-hint">${isCollapsed ? "▼ Mở mục" : "▲ Thu gọn"}</span>
+            </div>
+            <div class="section-body ${isCollapsed ? "collapsed" : ""}">
+              <div class="grid">
+                ${list.map(renderCard).join("")}
+              </div>
+            </div>
+          </section>
+        `;
+      }).join("");
     }
 
-    const update = JSON.parse(e.postData.contents);
+    function loadCatalog() {
+      const cbName = "__chodocau_cat_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+      const timer = setTimeout(() => {
+        cleanup();
+        document.getElementById("statusText").textContent = "Không tải được danh sách sản phẩm";
+      }, 7000);
 
-    if (update && update.action) {
-      if (!lock.tryLock(15000)) {
-        return jsonResponse_({ ok: false, error: "Hệ thống đang bận, vui lòng thử lại." });
+      function cleanup() {
+        clearTimeout(timer);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        const sc = document.getElementById(cbName);
+        if (sc && sc.parentNode) sc.parentNode.removeChild(sc);
       }
-      return handleManagerPost_(update);
+
+      window[cbName] = function (res) {
+        cleanup();
+        const stockList = res && res.ok && res.data && Array.isArray(res.data.stock) ? res.data.stock : null;
+        if (!stockList) {
+          document.getElementById("statusText").textContent = "Lỗi dữ liệu danh mục";
+          return;
+        }
+        publicItems = stockList.filter(x => {
+          if (!String(x.tensp || "").trim()) return false;
+          const q = (x.soluong === "" || x.soluong === null || x.soluong === undefined) ? 1 : Number(x.soluong || 0);
+          return x.tinhtrang !== "Đã bán" && q > 0;
+        });
+        document.getElementById("statusText").textContent = `Đang có ${publicItems.length} mặt hàng sẵn sàng`;
+        populateFilters(publicItems);
+        renderCatalog();
+      };
+
+      const sc = document.createElement("script");
+      sc.id = cbName;
+      sc.src = WEB_APP_URL + (WEB_APP_URL.includes("?") ? "&" : "?") + "action=init&callback=" + cbName + "&_t=" + Date.now();
+      sc.onerror = function () {
+        cleanup();
+        document.getElementById("statusText").textContent = "Không kết nối được máy chủ";
+      };
+      document.body.appendChild(sc);
     }
 
-    return ContentService.createTextOutput("OK");
-  } catch (err) {
-    Logger.log("doPost error: " + err);
-    return jsonResponse_({ ok: false, error: String(err) });
-  } finally {
-    try {
-      if (lock.hasLock()) lock.releaseLock();
-    } catch (e) {}
-  }
-}
-
-function generateUniqueProductCode(khoSheet, length) {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const existingCodes = new Set();
-  const lastRow = khoSheet.getLastRow();
-
-  if (lastRow >= 2) {
-    const codeValues = khoSheet.getRange(2, 3, lastRow - 1, 1).getValues();
-    for (let i = 0; i < codeValues.length; i++) {
-      const code = String(codeValues[i][0] || "").trim().toUpperCase();
-      if (code) existingCodes.add(code);
-    }
-  }
-
-  for (let attempt = 0; attempt < 200; attempt++) {
-    let newCode = "";
-    for (let j = 0; j < length; j++) {
-      newCode += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    if (!existingCodes.has(newCode)) {
-      return newCode;
-    }
-  }
-
-  return "SP" + Date.now().toString(36).slice(-4).toUpperCase();
-}
-
-function parseMoneyVn(val) {
-  if (typeof val === "number") return Math.round(val);
-  if (!val) return 0;
-  const s = String(val).toLowerCase().trim().replace(/,/g, ".");
-
-  const trMatch = s.match(/(\d+(?:\.\d+)?)\s*(?:tr|củ|m)\s*(\d+)?/);
-  if (trMatch) {
-    const mainPart = parseFloat(trMatch[1]) || 0;
-    const subPart = trMatch[2] ? parseFloat("0." + trMatch[2]) : 0;
-    return Math.round((mainPart + subPart) * 1000000);
-  }
-
-  const kMatch = s.match(/(\d+(?:\.\d+)?)\s*k\b/);
-  if (kMatch) {
-    return Math.round(parseFloat(kMatch[1]) * 1000);
-  }
-
-  const digits = s.replace(/[^0-9-]/g, "");
-  return digits ? Number(digits) : 0;
-}
-```[cite: 4]
-
-Sau khi dán đè vào Apps Script, bạn bấm **Save** và **Deploy -> Manage deployments -> chỉnh sửa -> New version -> Deploy** để bản triển khai mới có hiệu lực[cite: 4].
+    loadCatalog();
+  </script>
+</body>
+</html>
