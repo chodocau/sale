@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>chodocau — Xuất hóa đơn bán hàng</title>
+  <style>
+    :root {
+      --lime-top: #eef5ea;
+      --lime-mid: #d7e8cf;
+      --lime-base: #9ec494;
+      --lime-deep: #4e8349;
+      --lime-dark: #285227;
+      --surface: rgba(255, 255, 255, 0.92);
+      --border: rgba(40, 82, 39, 0.18);
+      --border-strong: rgba(40, 82, 39, 0.34);
+      --text: #182918;
+      --muted: #4b634a;
+      --price: #c62828;
+      --ok: #1b5e20;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, var(--lime-top) 0%, var(--lime-mid) 45%, var(--lime-base) 100%);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 10px 14px;
+      background: rgba(238, 245, 234, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 { margin: 0; font-size: 1.08rem; color: var(--lime-dark); }
+    .brand p { margin: 2px 0 0; font-size: 0.76rem; color: var(--muted); }
+
+    .api-bar {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      max-width: 520px;
+    }
+
+    .api-bar input {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 0.82rem;
+    }
+
+    .btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--lime-dark);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn.primary {
+      background: var(--lime-deep);
+      color: #fff;
+      border-color: var(--lime-deep);
+    }
+
+    .btn.danger {
+      background: #fff5f5;
+      color: var(--price);
+      border-color: rgba(198, 40, 40, 0.35);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 14px 48px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title { margin: 0 0 10px; font-size: 0.96rem; color: var(--lime-dark); }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      height: 34px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-size: 0.85rem;
+    }
+
+    .discount-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    .discount-row select {
+      width: 68px;
+      flex-shrink: 0;
+      padding: 6px 4px;
+    }
+
+    .cart-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(238, 245, 234, 0.78);
+      border: 1px dashed var(--border-strong);
+    }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      background: #fff;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+    }
+
+    .strike-price {
+      text-decoration: line-through;
+      color: #6b7280;
+      margin-right: 6px;
+      font-weight: 500;
+    }
+
+    .gift-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e8f5e9;
+      color: var(--ok);
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: flex-end;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: rgba(158, 196, 148, 0.35); color: var(--lime-dark); white-space: nowrap; }
+    .price-txt { color: var(--price); font-weight: 700; white-space: nowrap; }
+    .debt-badge { color: var(--price); font-weight: 700; }
+    .paid-badge { color: var(--ok); font-weight: 700; }
+
+    .invoice-box {
+      background: #fff;
+      color: #111827;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    @media print {
+      body { background: #fff !important; }
+      .topbar, .no-print { display: none !important; }
+      .invoice-box { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>chodocau — Xuất hóa đơn</h1>
+        <p id="statusText">Đang kết nối Google Sheet...</p>
+      </div>
+      <div class="api-bar no-print">
+        <input id="webAppUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        <button class="btn primary" onclick="saveAndLoad()">Lưu &amp; Tải</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <datalist id="dl_khachmua"></datalist>
+
+    <div class="card no-print">
+      <h2 class="card-title">Xuất hóa đơn bán hàng</h2>
+      <form onsubmit="submitOrder(event)">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px">
+          <div class="field" style="flex:1;min-width:220px">
+            <label>Sản phẩm bán từ kho</label>
+            <select id="ord_pickStock" onchange="onPickProductForOrder()"></select>
+          </div>
+          <div class="field" style="width:86px">
+            <label>Số lượng</label>
+            <input id="ord_itemQty" type="number" min="1" value="1" />
+          </div>
+          <div class="field" style="width:125px">
+            <label>Giá bán / món</label>
+            <input id="ord_itemPrice" type="text" placeholder="800k" />
+          </div>
+          <button type="button" class="btn primary" onclick="addItemToCart(false)">+ Thêm SP bán</button>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+          <div class="field" style="flex:1;min-width:220px">
+            <label>Quà tặng kèm lấy từ kho (gạch ngang giá &amp; tính 0đ)</label>
+            <select id="ord_pickGift"></select>
+          </div>
+          <div class="field" style="width:86px">
+            <label>SL tặng</label>
+            <input id="ord_giftQty" type="number" min="1" value="1" />
+          </div>
+          <button type="button" class="btn" onclick="addItemToCart(true)">+ Thêm quà tặng</button>
+        </div>
+
+        <div class="cart-box">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--lime-dark);margin-bottom:6px">Danh sách sản phẩm &amp; quà tặng trong hóa đơn:</div>
+          <div id="cartItemsList"></div>
+          <div class="summary-strip">
+            <span>Tiền hàng: <span id="sumSubtotal">0 đ</span></span>
+            <span>Giảm giá: <span id="sumDiscount" style="color:var(--price)">0 đ</span></span>
+            <span>Thanh toán: <span id="sumFinal" class="price-txt">0 đ</span></span>
+          </div>
+        </div>
+
+        <div class="grid-form" style="margin-top:10px">
+          <div class="field">
+            <label>Khách mua *</label>
+            <input id="ord_khach" list="dl_khachmua" type="text" required placeholder="Tên khách mua" oninput="onCustomerInput()" />
+          </div>
+          <div class="field">
+            <label>SĐT khách mua</label>
+            <input id="ord_sdt" type="text" placeholder="09xxxxxxxx" />
+          </div>
+          <div class="field">
+            <label>Địa chỉ giao hàng</label>
+            <input id="ord_diachi" type="text" placeholder="Địa chỉ khách" />
+          </div>
+          <div class="field">
+            <label>Giảm giá (số tiền hoặc %)</label>
+            <div class="discount-row">
+              <select id="ord_discountType" onchange="recalcCartTotals()">
+                <option value="amount">đ</option>
+                <option value="percent">%</option>
+              </select>
+              <input id="ord_giamgiaInput" type="text" placeholder="VD: 50k hoặc 10" oninput="recalcCartTotals()" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Thanh toán</label>
+            <select id="ord_trangthai_tt" onchange="onPaymentStatusChange()">
+              <option value="Đã thanh toán">Đã thanh toán đủ</option>
+              <option value="Khách nợ">Khách nợ</option>
+            </select>
+          </div>
+          <div class="field" id="debtPaidWrap" style="display:none">
+            <label>Khách đã trả trước (đ)</label>
+            <input id="ord_datra" type="text" placeholder="0" oninput="recalcCartTotals()" />
+          </div>
+          <div class="field" style="grid-column: span 2;">
+            <label>Ghi chú</label>
+            <input id="ord_ghichu" type="text" placeholder="Ghi chú đơn hàng, hẹn trả nợ, giao hàng..." />
+          </div>
+        </div>
+
+        <div class="summary-strip" id="debtSummaryLine" style="display:none">
+          <span>Còn nợ: <span id="sumDebt" class="price-txt">0 đ</span></span>
+        </div>
+
+        <div style="margin-top:10px;text-align:right">
+          <button class="btn primary" type="submit">🧾 Xuất hóa đơn &amp; cập nhật Sheet</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="invoiceView"></div>
+
+    <div class="card no-print" style="margin-top:12px">
+      <h2 class="card-title">Hóa đơn gần đây</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Số HĐ</th>
+              <th>Ngày</th>
+              <th>Sản phẩm &amp; Quà tặng</th>
+              <th>Khách mua</th>
+              <th>Thanh toán</th>
+              <th>Trạng thái</th>
+              <th>Xem</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz2eOPdsKlhBZtrA71wA-heVZDYB_n8LWOkFhZ9Bz5j9GhG59jbqqdRkGqnShzmSUMesw/exec";
+    const URL_STORAGE_KEY = "chodocau_webapp_exec_url_v1";
+
+    let db = { stock: [], orders: [], partners: [], validationLists: { khachmua: [] } };
+    let invoiceCart = [];
+    let selectedInvoice = null;
+    let activeJsonpCleanup = null;
+
+    function getUrl() {
+      return (document.getElementById("webAppUrlInput").value || localStorage.getItem(URL_STORAGE_KEY) || DEFAULT_WEB_APP_URL).trim();
+    }
+
+    function saveAndLoad() {
+      const u = document.getElementById("webAppUrlInput").value.trim() || DEFAULT_WEB_APP_URL;
+      if (u.includes("/home/projects/")) {
+        alert("Hãy dùng link Web App kết thúc bằng /exec.");
+        return;
+      }
+      localStorage.setItem(URL_STORAGE_KEY, u);
+      loadFromSheet();
+    }
+
+    function parseMoney(v) {
+      if (typeof v === "number") return Math.round(v);
+      const s = String(v || "").toLowerCase().trim().replace(/,/g, ".");
+      const tr = s.match(/(\d+(?:\.\d+)?)\s*(?:tr|củ|m)\s*(\d+)?/);
+      if (tr) return Math.round(((parseFloat(tr[1]) || 0) + (tr[2] ? parseFloat("0." + tr[2]) : 0)) * 1000000);
+      const k = s.match(/(\d+(?:\.\d+)?)\s*k\b/);
+      if (k) return Math.round(parseFloat(k[1]) * 1000);
+      const d = s.replace(/[^0-9-]/g, "");
+      return d ? Number(d) : 0;
+    }
+
+    function fmtVnd(n) {
+      return Number(n || 0).toLocaleString("vi-VN") + " đ";
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function onCustomerInput() {
+      const nameVal = (document.getElementById("ord_khach").value || "").trim().toLowerCase();
+      if (!nameVal) return;
+      const found = (db.partners || []).find(p => String(p.ten || "").trim().toLowerCase() === nameVal);
+      if (found) {
+        if (!document.getElementById("ord_sdt").value.trim() && found.sdt) document.getElementById("ord_sdt").value = found.sdt;
+        if (!document.getElementById("ord_diachi").value.trim() && found.diachi) document.getElementById("ord_diachi").value = found.diachi;
+      }
+    }
+
+    function onPickProductForOrder() {
+      const code = document.getElementById("ord_pickStock").value;
+      const item = (db.stock || []).find(x => x.masp === code);
+      document.getElementById("ord_itemPrice").value = item ? (item.giaban || 0) : "";
+    }
+
+    function renderProductPickers() {
+      const inCartCodes = new Set(invoiceCart.map(x => String(x.masp || "").toLowerCase()));
+      const avail = (db.stock || []).filter(x => {
+        const c = String(x.masp || "").toLowerCase();
+        const q = Number(x.soluong !== undefined ? x.soluong : 1);
+        return !inCartCodes.has(c) && x.tinhtrang !== "Đã bán" && q > 0;
+      });
+      const optionsHtml =
+        `<option value="">-- Chọn sản phẩm từ kho --</option>` +
+        avail.map(x => {
+          const q = Number(x.soluong !== undefined ? x.soluong : 1);
+          return `<option value="${esc(x.masp)}">[${esc(x.masp)}] ${esc(x.nhanhieu ? x.nhanhieu + " " : "")}${esc(x.tensp)} (SL: ${q} • ${fmtVnd(x.giaban)})</option>`;
+        }).join("");
+      document.getElementById("ord_pickStock").innerHTML = optionsHtml;
+      document.getElementById("ord_pickGift").innerHTML = optionsHtml;
+    }
+
+    function addItemToCart(isGift) {
+      const selectEl = document.getElementById(isGift ? "ord_pickGift" : "ord_pickStock");
+      const qtyInput = document.getElementById(isGift ? "ord_giftQty" : "ord_itemQty");
+      const code = selectEl.value;
+      if (!code) {
+        alert(isGift ? "Hãy chọn quà tặng từ kho trước." : "Hãy chọn sản phẩm bán từ kho trước.");
+        return;
+      }
+      if (invoiceCart.some(x => x.masp === code)) {
+        alert("Sản phẩm này đã có trong hóa đơn.");
+        return;
+      }
+      const stockItem = (db.stock || []).find(x => x.masp === code);
+      if (!stockItem) return;
+
+      const maxAvail = Number(stockItem.soluong !== undefined ? stockItem.soluong : 1);
+      const qty = Math.max(1, Math.min(Math.max(1, maxAvail), parseInt(qtyInput.value || "1", 10) || 1));
+      const originalPrice = Number(stockItem.giaban || 0);
+      const customPrice = isGift ? 0 : parseMoney(document.getElementById("ord_itemPrice").value);
+      const giaban = isGift ? 0 : (customPrice > 0 ? customPrice : originalPrice);
+      const fullName = (stockItem.nhanhieu ? stockItem.nhanhieu + " " : "") + stockItem.tensp;
+
+      invoiceCart.push({
+        masp: stockItem.masp,
+        tensp: fullName,
+        qty: qty,
+        giaban: giaban,
+        originalPrice: originalPrice,
+        gianhap: Number(stockItem.gianhap || 0),
+        nguoiban: String(stockItem.nguoiban || ""),
+        isGift: Boolean(isGift)
+      });
+
+      selectEl.value = "";
+      qtyInput.value = "1";
+      if (!isGift) document.getElementById("ord_itemPrice").value = "";
+      renderProductPickers();
+      renderCart();
+    }
+
+    function removeItemFromCart(idx) {
+      invoiceCart.splice(idx, 1);
+      renderProductPickers();
+      renderCart();
+    }
+
+    function computeDiscountAmount(subtotal) {
+      const type = document.getElementById("ord_discountType").value;
+      const raw = String(document.getElementById("ord_giamgiaInput").value || "").trim();
+      if (!raw) return 0;
+      if (type === "percent") {
+        const pct = Math.max(0, Math.min(100, parseFloat(raw.replace(/,/g, ".").replace(/%/g, "")) || 0));
+        return Math.round((subtotal * pct) / 100);
+      }
+      return Math.max(0, parseMoney(raw));
+    }
+
+    function onPaymentStatusChange() {
+      const st = document.getElementById("ord_trangthai_tt").value;
+      document.getElementById("debtPaidWrap").style.display = st === "Khách nợ" ? "block" : "none";
+      document.getElementById("debtSummaryLine").style.display = st === "Khách nợ" ? "flex" : "none";
+      recalcCartTotals();
+    }
+
+    function recalcCartTotals() {
+      const subtotal = invoiceCart.reduce((s, it) => s + (Number(it.giaban || 0) * Math.max(1, Number(it.qty || 1))), 0);
+      const discount = Math.min(subtotal, computeDiscountAmount(subtotal));
+      const finalTotal = Math.max(0, subtotal - discount);
+      const st = document.getElementById("ord_trangthai_tt").value;
+      const paid = st === "Khách nợ"
+        ? Math.max(0, Math.min(finalTotal, parseMoney(document.getElementById("ord_datra").value)))
+        : finalTotal;
+      const debt = Math.max(0, finalTotal - paid);
+
+      document.getElementById("sumSubtotal").textContent = fmtVnd(subtotal);
+      document.getElementById("sumDiscount").textContent = "-" + fmtVnd(discount);
+      document.getElementById("sumFinal").textContent = fmtVnd(finalTotal);
+      document.getElementById("sumDebt").textContent = fmtVnd(debt);
+    }
+
+    function renderCart() {
+      const listEl = document.getElementById("cartItemsList");
+      if (!invoiceCart.length) {
+        listEl.innerHTML = `<div style="font-size:0.8rem;color:var(--muted)">Chưa thêm sản phẩm hoặc quà tặng nào vào hóa đơn.</div>`;
+      } else {
+        listEl.innerHTML = invoiceCart.map((it, idx) => {
+          const q = Math.max(1, Number(it.qty || 1));
+          const priceHtml = it.isGift
+            ? `<span class="strike-price">${fmtVnd(it.originalPrice * q)}</span><span class="price-txt">0 đ</span>`
+            : `<span class="price-txt">${fmtVnd(it.giaban * q)}</span>`;
+          return `
+            <div class="cart-item">
+              <div><b>[${esc(it.masp)}]</b> ${esc(it.tensp)} <b>(x${q})</b> ${it.isGift ? `<span class="gift-tag">Quà tặng</span>` : ""}</div>
+              <div style="display:flex;align-items:center;gap:8px">
+                ${priceHtml}
+                <button type="button" class="btn danger" style="padding:2px 7px" onclick="removeItemFromCart(${idx})">Xóa</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+      recalcCartTotals();
+    }
+
+    function setStatusError(msg) {
+      document.getElementById("statusText").innerHTML =
+        `<span style="color:#c62828;font-weight:700">${esc(msg)}</span> ` +
+        `<button class="btn" style="padding:2px 7px;font-size:0.72rem;margin-left:4px" onclick="loadFromSheet()">Thử lại</button>`;
+    }
+
+    function applyPayload(json) {
+      if (!json || !json.ok || !json.data) throw new Error((json && json.error) || "Phản hồi không hợp lệ");
+      db = json.data;
+      if (!selectedInvoice && db.orders.length) selectedInvoice = db.orders[0];
+      document.getElementById("statusText").textContent = `Đã kết nối Sheet • ${db.stock.length} SP • ${db.orders.length} HĐ`;
+      renderAll();
+    }
+
+    function loadFromSheet() {
+      const url = getUrl();
+      if (!url) { setStatusError("Chưa có link Web App (/exec)"); return; }
+      if (typeof activeJsonpCleanup === "function") { activeJsonpCleanup(); activeJsonpCleanup = null; }
+      document.getElementById("statusText").textContent = "Đang kết nối Google Sheet...";
+
+      const cbName = "__chodocau_inv_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+      let finished = false;
+      const timer = setTimeout(() => {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        setStatusError("Quá thời gian kết nối Sheet");
+      }, 7000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        const oldScript = document.getElementById(cbName);
+        if (oldScript && oldScript.parentNode) oldScript.parentNode.removeChild(oldScript);
+      }
+      activeJsonpCleanup = cleanup;
+
+      window[cbName] = function (data) {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        try { applyPayload(data); } catch (err) { setStatusError("Lỗi dữ liệu: " + err.message); }
+      };
+
+      const sc = document.createElement("script");
+      sc.id = cbName;
+      sc.src = url + (url.includes("?") ? "&" : "?") + "action=init&callback=" + cbName + "&_t=" + Date.now();
+      sc.onerror = function () {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        setStatusError("Không truy cập được link Web App");
+      };
+      document.body.appendChild(sc);
+    }
+
+    async function submitOrder(e) {
+      e.preventDefault();
+      if (!invoiceCart.length) {
+        alert("Hãy thêm ít nhất 1 sản phẩm vào hóa đơn.");
+        return;
+      }
+      const url = getUrl();
+      const subtotal = invoiceCart.reduce((s, it) => s + (Number(it.giaban || 0) * Math.max(1, Number(it.qty || 1))), 0);
+      const discount = Math.min(subtotal, computeDiscountAmount(subtotal));
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "createOrder",
+            items: invoiceCart.slice(),
+            khachhang: document.getElementById("ord_khach").value.trim(),
+            sdt: document.getElementById("ord_sdt").value.trim(),
+            diachi: document.getElementById("ord_diachi").value.trim(),
+            giamgia: discount,
+            trangthai_tt: document.getElementById("ord_trangthai_tt").value,
+            datra: parseMoney(document.getElementById("ord_datra").value),
+            ghichu: document.getElementById("ord_ghichu").value.trim()
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || "Lỗi xuất hóa đơn");
+        if (json.data) {
+          db = json.data;
+          if (db.orders.length) selectedInvoice = db.orders[0];
+        }
+        invoiceCart = [];
+        document.getElementById("ord_khach").value = "";
+        document.getElementById("ord_sdt").value = "";
+        document.getElementById("ord_diachi").value = "";
+        document.getElementById("ord_giamgiaInput").value = "";
+        document.getElementById("ord_trangthai_tt").value = "Đã thanh toán";
+        document.getElementById("ord_datra").value = "";
+        document.getElementById("ord_ghichu").value = "";
+        onPaymentStatusChange();
+        renderAll();
+        alert("Đã xuất hóa đơn thành công!");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function renderAll() {
+      const custList = (db.validationLists && db.validationLists.khachmua) || [];
+      document.getElementById("dl_khachmua").innerHTML = custList.map(v => `<option value="${esc(v)}"></option>`).join("");
+
+      renderProductPickers();
+      renderCart();
+
+      document.getElementById("ordersBody").innerHTML = (db.orders || []).slice(0, 20).map((o, idx) => {
+        const isDebt = o.trangthai_tt === "Khách nợ" && Number(o.giaban || 0) > Number(o.datra || 0);
+        return `
+          <tr>
+            <td><b>${esc(o.sohd)}</b></td>
+            <td>${esc(o.ngay)}</td>
+            <td>${esc(o.tensp)}</td>
+            <td>${esc(o.khachhang)}${o.sdt ? ` (${esc(o.sdt)})` : ""}</td>
+            <td class="price-txt">${fmtVnd(o.giaban)}</td>
+            <td>${isDebt ? `<span class="debt-badge">Nợ ${fmtVnd(Number(o.giaban || 0) - Number(o.datra || 0))}</span>` : `<span class="paid-badge">Đã TT</span>`}</td>
+            <td><button class="btn" onclick="selectInvoiceByIdx(${idx})">Xem</button></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7">Chưa có hóa đơn</td></tr>`;
+
+      renderInvoice();
+    }
+
+    function selectInvoiceByIdx(i) {
+      selectedInvoice = db.orders[i] || null;
+      renderInvoice();
+    }
+
+    function renderInvoice() {
+      const el = document.getElementById("invoiceView");
+      if (!selectedInvoice) { el.innerHTML = ""; return; }
+      const o = selectedInvoice;
+      const debt = o.trangthai_tt === "Khách nợ" ? Math.max(0, Number(o.giaban || 0) - Number(o.datra || 0)) : 0;
+      const itemsList = (Array.isArray(o.items) && o.items.length)
+        ? o.items
+        : String(o.tensp || "").split(" + ").map((rawName, idx) => {
+            const codes = String(o.masp || "").split(",").map(s => s.trim());
+            const isGift = /\(Tặng\)/i.test(rawName);
+            const qtyMatch = rawName.match(/\bx(\d+)\b/i);
+            return {
+              masp: codes[idx] || "",
+              tensp: rawName.replace(/\s*\(Tặng\)\s*$/i, "").replace(/\s*x\d+\s*$/i, "").trim(),
+              qty: qtyMatch ? parseInt(qtyMatch[1], 10) : 1,
+              giaban: 0,
+              originalPrice: 0,
+              isGift: isGift
+            };
+          });
+
+      el.innerHTML = `
+        <div class="invoice-box">
+          <div style="display:flex;justify-content:space-between;border-bottom:1px dashed #94a3b8;padding-bottom:8px;margin-bottom:10px">
+            <div>
+              <h3 style="margin:0">HÓA ĐƠN BÁN HÀNG — chodocau</h3>
+              <div style="font-size:0.8rem;color:#475569">Đồ cũ, chất lượng mới • Zalo: 0911610001</div>
+            </div>
+            <div style="text-align:right;font-size:0.82rem">
+              <div><b>Số HĐ:</b> ${esc(o.sohd)}</div>
+              <div><b>Ngày:</b> ${esc(o.ngay)}</div>
+            </div>
+          </div>
+          <div style="font-size:0.88rem;margin-bottom:10px">
+            <div><b>Khách mua:</b> ${esc(o.khachhang)} ${o.sdt ? "• SĐT: " + esc(o.sdt) : ""}</div>
+            <div><b>Địa chỉ:</b> ${esc(o.diachi || "-")}</div>
+            ${o.ghichu ? `<div><b>Ghi chú:</b> ${esc(o.ghichu)}</div>` : ""}
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Mã SP</th>
+                <th>Sản phẩm</th>
+                <th>SL</th>
+                <th style="text-align:right">Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemsList.map(it => {
+                const q = Math.max(1, Number(it.qty || 1));
+                const linePriceHtml = it.isGift
+                  ? `<span class="strike-price">${fmtVnd((it.originalPrice || 0) * q)}</span> <b>0 đ</b>`
+                  : (Number(it.giaban || 0) > 0 ? `<b>${fmtVnd(Number(it.giaban || 0) * q)}</b>` : "-");
+                return `
+                  <tr>
+                    <td>${esc(it.masp || "")}</td>
+                    <td>${esc(it.tensp || "")} ${it.isGift ? `<span class="gift-tag">Quà tặng</span>` : ""}</td>
+                    <td>${q}</td>
+                    <td style="text-align:right">${linePriceHtml}</td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+          <div style="margin-top:10px;text-align:right;font-size:0.9rem">
+            ${o.giamgia ? `<div>Giảm giá: <b>-${fmtVnd(o.giamgia)}</b></div>` : ""}
+            <div class="price-txt" style="font-size:1rem">Tổng thanh toán: ${fmtVnd(o.giaban)}</div>
+            ${debt > 0 ? `<div style="color:#c62828;font-weight:700">Đã trả: ${fmtVnd(o.datra)} • Còn nợ: ${fmtVnd(debt)}</div>` : ""}
+          </div>
+          <div class="no-print" style="margin-top:10px;text-align:right">
+            <button class="btn primary" onclick="window.print()">🖨️ In hóa đơn</button>
+          </div>
+        </div>
+      `;
+    }
+
+    renderCart();
+    const activeUrl = localStorage.getItem(URL_STORAGE_KEY) || DEFAULT_WEB_APP_URL;
+    document.getElementById("webAppUrlInput").value = activeUrl;
+    loadFromSheet();
+  </script>
+</body>
+</html>
