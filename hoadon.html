@@ -235,6 +235,7 @@
       <div class="api-bar no-print">
         <input id="webAppUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
         <button class="btn primary" onclick="saveAndLoad()">Lưu &amp; Tải</button>
+        <button class="btn" onclick="changeKey()" title="Đổi mật khẩu quản trị">🔑</button>
       </div>
     </div>
   </header>
@@ -317,6 +318,10 @@
             <label>Khách đã trả trước (đ)</label>
             <input id="ord_datra" type="text" placeholder="0" oninput="recalcCartTotals()" />
           </div>
+          <div class="field" id="dueWrap" style="display:none">
+            <label>Hẹn trả ngày</label>
+            <input id="ord_hantra" type="date" />
+          </div>
           <div class="field" style="grid-column: span 2;">
             <label>Ghi chú</label>
             <input id="ord_ghichu" type="text" placeholder="Ghi chú đơn hàng, hẹn trả nợ, giao hàng..." />
@@ -343,7 +348,82 @@
     let db = { stock: [], orders: [], partners: [], validationLists: { khachmua: [] } };
     let invoiceCart = [];
     let selectedInvoice = null;
-    let activeJsonpCleanup = null;
+
+    const KEY_STORAGE_KEY = "chodocau_admin_key_v1";
+    let busy = false;
+    let pendingRequest = { sig: "", id: "" };
+
+    function getKey() {
+      let k = "";
+      try { k = localStorage.getItem(KEY_STORAGE_KEY) || ""; } catch (e) {}
+      if (!k) {
+        k = (window.prompt("Nhập mật khẩu quản trị (ADMIN_KEY):") || "").trim();
+        try { if (k) localStorage.setItem(KEY_STORAGE_KEY, k); } catch (e) {}
+      }
+      return k;
+    }
+
+    function forgetKey() {
+      try { localStorage.removeItem(KEY_STORAGE_KEY); } catch (e) {}
+    }
+
+    function changeKey() {
+      forgetKey();
+      loadFromSheet();
+    }
+
+    async function callApi(payload) {
+      const key = getKey();
+      if (!key) throw new Error("Chưa nhập mật khẩu quản trị.");
+      const res = await fetch(getUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(Object.assign({}, payload, { key: key }))
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        if (json.code === "AUTH") forgetKey();
+        throw new Error(json.error || "Thao tác thất bại");
+      }
+      return json;
+    }
+
+    // Chặn bấm đúp; gửi lại cùng nội dung sau lỗi mạng sẽ không tạo đơn trùng
+    async function sendWrite(payload) {
+      if (busy) throw new Error("Đang gửi, vui lòng đợi...");
+      busy = true;
+      const buttons = Array.from(document.querySelectorAll("button"));
+      const states = buttons.map(b => b.disabled);
+      buttons.forEach(b => { b.disabled = true; });
+      document.body.style.cursor = "progress";
+      const sig = JSON.stringify(payload);
+      if (pendingRequest.sig !== sig) {
+        pendingRequest = { sig: sig, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 10) };
+      }
+      try {
+        const json = await callApi(Object.assign({ requestId: pendingRequest.id }, payload));
+        pendingRequest = { sig: "", id: "" };
+        return json;
+      } finally {
+        busy = false;
+        buttons.forEach((b, i) => { b.disabled = states[i]; });
+        document.body.style.cursor = "";
+      }
+    }
+
+    function cartQty(code, exceptGift) {
+      return invoiceCart
+        .filter(x => x.masp === code && x.isGift !== exceptGift)
+        .reduce((s, x) => s + x.qty, 0);
+    }
+
+    function dayVn(iso) {
+      return iso ? iso.split("-").reverse().join("/") : "";
+    }
+
+    function todayIso() {
+      return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
+    }
 
     function getUrl() {
       return (document.getElementById("webAppUrlInput").value || localStorage.getItem(URL_STORAGE_KEY) || DEFAULT_WEB_APP_URL).trim();
@@ -361,13 +441,15 @@
 
     function parseMoney(v) {
       if (typeof v === "number") return Math.round(v);
-      const s = String(v || "").toLowerCase().trim().replace(/,/g, ".");
-      const tr = s.match(/(\d+(?:\.\d+)?)\s*(?:tr|củ|m)\s*(\d+)?/);
-      if (tr) return Math.round(((parseFloat(tr[1]) || 0) + (tr[2] ? parseFloat("0." + tr[2]) : 0)) * 1000000);
-      const k = s.match(/(\d+(?:\.\d+)?)\s*k\b/);
-      if (k) return Math.round(parseFloat(k[1]) * 1000);
-      const d = s.replace(/[^0-9-]/g, "");
-      return d ? Number(d) : 0;
+      const s = String(v || "").toLowerCase().trim();
+      if (!s) return 0;
+      const toNum = x => parseFloat(/^\d{1,3}([.,]\d{3})+$/.test(x) ? x.replace(/[.,]/g, "") : x.replace(",", ".")) || 0;
+      const tr = s.match(/(\d+(?:[.,]\d+)?)\s*(?:tr|củ|m)\s*(\d+)?/);
+      if (tr) return Math.round((parseFloat(tr[1].replace(",", ".")) + (tr[2] ? parseFloat("0." + tr[2]) : 0)) * 1000000);
+      const k = s.match(/(\d+(?:[.,]\d+)*)\s*k(?![a-z])/);
+      if (k) return Math.round(toNum(k[1]) * 1000);
+      const digits = s.replace(/[^0-9]/g, "");
+      return digits ? Number(digits) : 0;
     }
 
     function fmtVnd(n) {
@@ -375,7 +457,7 @@
     }
 
     function esc(s) {
-      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     function onCustomerInput() {
@@ -395,12 +477,7 @@
     }
 
     function renderProductPickers() {
-      const inCartCodes = new Set(invoiceCart.map(x => String(x.masp || "").toLowerCase()));
-      const avail = (db.stock || []).filter(x => {
-        const c = String(x.masp || "").toLowerCase();
-        const q = Number(x.soluong !== undefined ? x.soluong : 1);
-        return !inCartCodes.has(c) && x.tinhtrang !== "Đã bán" && q > 0;
-      });
+      const avail = (db.stock || []).filter(x => x.masp && x.tinhtrang !== "Đã bán" && x.soluong - cartQty(x.masp, null) > 0);
       const optionsHtml =
         `<option value="">-- Chọn sản phẩm từ kho --</option>` +
         avail.map(x => {
@@ -419,7 +496,7 @@
         alert(isGift ? "Hãy chọn quà tặng từ kho trước." : "Hãy chọn sản phẩm bán từ kho trước.");
         return;
       }
-      if (invoiceCart.some(x => x.masp === code)) {
+      if (invoiceCart.some(x => x.masp === code && x.isGift === isGift)) {
         alert("Sản phẩm này đã có trong hóa đơn.");
         return;
       }
@@ -427,7 +504,13 @@
       if (!stockItem) return;
 
       const maxAvail = Number(stockItem.soluong !== undefined ? stockItem.soluong : 1);
-      const qty = Math.max(1, Math.min(Math.max(1, maxAvail), parseInt(qtyInput.value || "1", 10) || 1));
+      const own = typeof ownOrderQty === "function" ? ownOrderQty(code) : 0;
+      const left = maxAvail + own - cartQty(code, isGift);
+      const qty = Math.max(1, parseInt(qtyInput.value || "1", 10) || 1);
+      if (qty > left) {
+        alert("Mã này chỉ còn " + Math.max(0, left) + " món.");
+        return;
+      }
       const originalPrice = Number(stockItem.giaban || 0);
       const customPrice = isGift ? 0 : parseMoney(document.getElementById("ord_itemPrice").value);
       const giaban = isGift ? 0 : (customPrice > 0 ? customPrice : originalPrice);
@@ -471,6 +554,7 @@
     function onPaymentStatusChange() {
       const st = document.getElementById("ord_trangthai_tt").value;
       document.getElementById("debtPaidWrap").style.display = st === "Khách nợ" ? "block" : "none";
+      document.getElementById("dueWrap").style.display = st === "Khách nợ" ? "block" : "none";
       document.getElementById("debtSummaryLine").style.display = st === "Khách nợ" ? "flex" : "none";
       recalcCartTotals();
     }
@@ -528,46 +612,14 @@
       renderAll();
     }
 
-    function loadFromSheet() {
-      const url = getUrl();
-      if (!url) { setStatusError("Chưa có link Web App (/exec)"); return; }
-      if (typeof activeJsonpCleanup === "function") { activeJsonpCleanup(); activeJsonpCleanup = null; }
-      document.getElementById("statusText").textContent = "Đang kết nối Google Sheet...";
-
-      const cbName = "__chodocau_inv_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-      let finished = false;
-      const timer = setTimeout(() => {
-        if (finished) return;
-        finished = true;
-        cleanup();
-        setStatusError("Quá thời gian kết nối Sheet");
-      }, 7000);
-
-      function cleanup() {
-        clearTimeout(timer);
-        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-        const oldScript = document.getElementById(cbName);
-        if (oldScript && oldScript.parentNode) oldScript.parentNode.removeChild(oldScript);
+    async function loadFromSheet() {
+      const statusEl = document.getElementById("statusText");
+      statusEl.textContent = "Đang kết nối Google Sheet...";
+      try {
+        applyPayload(await callApi({ action: "init" }));
+      } catch (err) {
+        setStatusError(err.message);
       }
-      activeJsonpCleanup = cleanup;
-
-      window[cbName] = function (data) {
-        if (finished) return;
-        finished = true;
-        cleanup();
-        try { applyPayload(data); } catch (err) { setStatusError("Lỗi dữ liệu: " + err.message); }
-      };
-
-      const sc = document.createElement("script");
-      sc.id = cbName;
-      sc.src = url + (url.includes("?") ? "&" : "?") + "action=init&callback=" + cbName + "&_t=" + Date.now();
-      sc.onerror = function () {
-        if (finished) return;
-        finished = true;
-        cleanup();
-        setStatusError("Không truy cập được link Web App");
-      };
-      document.body.appendChild(sc);
     }
 
     async function submitOrder(e) {
@@ -576,43 +628,31 @@
         alert("Hãy thêm ít nhất 1 sản phẩm vào hóa đơn.");
         return;
       }
-      const url = getUrl();
       const subtotal = invoiceCart.reduce((s, it) => s + (Number(it.giaban || 0) * Math.max(1, Number(it.qty || 1))), 0);
       const discount = Math.min(subtotal, computeDiscountAmount(subtotal));
 
       try {
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "createOrder",
-            items: invoiceCart.slice(),
-            khachhang: document.getElementById("ord_khach").value.trim(),
-            sdt: document.getElementById("ord_sdt").value.trim(),
-            diachi: document.getElementById("ord_diachi").value.trim(),
-            giamgia: discount,
-            trangthai_tt: document.getElementById("ord_trangthai_tt").value,
-            datra: parseMoney(document.getElementById("ord_datra").value),
-            ghichu: document.getElementById("ord_ghichu").value.trim()
-          })
+        const json = await sendWrite({
+          action: "createOrder",
+          items: invoiceCart.slice(),
+          khachhang: document.getElementById("ord_khach").value.trim(),
+          sdt: document.getElementById("ord_sdt").value.trim(),
+          diachi: document.getElementById("ord_diachi").value.trim(),
+          giamgia: discount,
+          trangthai_tt: document.getElementById("ord_trangthai_tt").value,
+          datra: parseMoney(document.getElementById("ord_datra").value),
+          han_tra: document.getElementById("ord_hantra").value,
+          ghichu: document.getElementById("ord_ghichu").value.trim()
         });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || "Lỗi xuất hóa đơn");
-        if (json.data) {
-          db = json.data;
-          if (db.orders && db.orders.length) selectedInvoice = db.orders[0];
-        }
+        db = json.data;
+        selectedInvoice = db.orders.find(o => o.sohd === json.sohd) || null;
         invoiceCart = [];
-        document.getElementById("ord_khach").value = "";
-        document.getElementById("ord_sdt").value = "";
-        document.getElementById("ord_diachi").value = "";
-        document.getElementById("ord_giamgiaInput").value = "";
+        ["ord_khach", "ord_sdt", "ord_diachi", "ord_giamgiaInput", "ord_datra", "ord_hantra", "ord_ghichu"]
+          .forEach(id => { document.getElementById(id).value = ""; });
         document.getElementById("ord_trangthai_tt").value = "Đã thanh toán";
-        document.getElementById("ord_datra").value = "";
-        document.getElementById("ord_ghichu").value = "";
         onPaymentStatusChange();
         renderAll();
-        alert("Đã xuất hóa đơn thành công!");
+        alert("Đã xuất hóa đơn " + json.sohd);
       } catch (err) {
         alert(err.message);
       }
@@ -682,7 +722,7 @@
                 return `
                   <tr>
                     <td>${esc(it.masp || "")}</td>
-                    <td>${esc(it.tensp || "")} ${it.isGift ? `<span class="gift-tag">Quà tặng</span>` : ""}</td>
+                    <td>${esc(it.tensp || "")} ${it.isGift ? `<span class="gift-tag">Quà tặng</span>` : ""}${it.baohanh ? `<br><small>BH: ${esc(it.baohanh)}</small>` : ""}</td>
                     <td>${q}</td>
                     <td style="text-align:right">${linePriceHtml}</td>
                   </tr>
@@ -693,7 +733,7 @@
           <div style="margin-top:10px;text-align:right;font-size:0.9rem">
             ${o.giamgia ? `<div>Giảm giá: <b>-${fmtVnd(o.giamgia)}</b></div>` : ""}
             <div class="price-txt" style="font-size:1rem">Tổng thanh toán: ${fmtVnd(o.giaban)}</div>
-            ${debt > 0 ? `<div style="color:#c62828;font-weight:700">Đã trả: ${fmtVnd(o.datra)} • Còn nợ: ${fmtVnd(debt)}</div>` : ""}
+            ${debt > 0 ? `<div style="color:#c62828;font-weight:700">Đã trả: ${fmtVnd(o.datra)} • Còn nợ: ${fmtVnd(debt)}${o.han_tra ? " • Hẹn trả: " + dayVn(o.han_tra) : ""}</div>` : ""}
           </div>
           <div class="no-print" style="margin-top:10px;text-align:right">
             <button class="btn primary" onclick="window.print()">🖨️ In hóa đơn</button>
